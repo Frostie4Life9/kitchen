@@ -13,7 +13,7 @@ runs only replace what sits between them.
 """
 import io, re, sys, os
 
-SUITE_VERSION = "11"
+SUITE_VERSION = "12"
 
 APPS = [  # key, label, kitchen-repo file, svg body
     ("kitchen", "Kitchen", "index.html",
@@ -39,7 +39,7 @@ PROTOCOL_URL = "https://frostie4life9.github.io/daily_schedule/"
 # like a little home screen. Kitchen-repo icons live in kitchen/icons/;
 # Protocol's lives at the root of its own repo (keep its ?v= in step with
 # the apple-touch-icon link in daily_schedule/index.html).
-PROTOCOL_ICON = "apple-touch-icon.png?v=20261017p"
+PROTOCOL_ICON = "apple-touch-icon.png?v=20261210c"
 # The Rail (wardrobe) is its own repo too; its icons live in the-rail/icons/.
 RAIL_URL = "https://frostie4life9.github.io/the-rail/"
 RAIL_ICON = "icons/rail-180.png?v=1"
@@ -53,6 +53,92 @@ PLAYBACK_ICON = "apple-touch-icon.png?v=20261123h"
 # browsers holding the old PNG) fetch the new one. Keep in step with the icon
 # links in that app's page and .webmanifest.
 KITCHEN_ICON_V = {"lift": "20261021b"}
+
+
+# ---- The bar, tucked away ------------------------------------------------------
+# Every app starts with the bar hidden. A small tab hangs from the top edge of the
+# window (tinted in the app's own color); tapping it slides the bar down over the
+# page, and the tab, a tap anywhere else or Esc slides it back up. The bar no longer
+# takes room at the top, so each app gets that space back. Apps in NO_TUCK keep the
+# bar showing because it carries their own navigation (Game Log puts its sections
+# in the bar and already keeps the other apps behind the grid button).
+NO_TUCK = {"gamelog"}
+PULL_BTN = ('<button class="sx-pull" id="sx-pull" type="button" aria-label="Show your apps" title="Your apps" aria-expanded="false">'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button>')
+
+TUCK_CSS = r"""
+/* ---- tucked bar: hidden behind a pull-out tab (bar.sx-tuck) ---- */
+.sx-pull{display:none}
+/* the bar keeps only the phone's status-bar strip in the page; the row itself becomes a drawer */
+:root:has(.sx-bar.sx-tuck){ --sx-barh:env(safe-area-inset-top,0px); }
+.sx-bar.sx-tuck{position:relative!important;top:auto!important;z-index:80;height:env(safe-area-inset-top,0px);min-height:0;
+  background:transparent!important;border-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important;view-transition-name:none}
+/* 24px of extra paper above the row, so the springy drop never shows a gap at the top */
+.sx-tuck .sx-in{position:fixed;top:-24px;left:0;right:0;max-width:none;min-height:0;z-index:1;
+  padding-top:calc(32px + env(safe-area-inset-top,0px));
+  background:color-mix(in srgb,var(--sx-paper) 90%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);
+  border-bottom:1px solid var(--sx-line);box-shadow:0 16px 40px -18px rgba(0,0,0,0);
+  transform:translateY(-101%);visibility:hidden;
+  transition:transform .34s var(--sx-ease-in),box-shadow .34s ease,visibility 0s linear .34s}
+@media (min-width:900px){ .sx-tuck .sx-in{padding-bottom:10px} }
+.sx-tuck.sx-open .sx-in{transform:none;visibility:visible;box-shadow:0 16px 40px -18px rgba(0,0,0,.5);
+  transition:transform .46s cubic-bezier(.2,.9,.25,1.08),box-shadow .46s ease,visibility 0s}
+/* the tab: a little glass lip hanging from the top edge, the arrow in the app's color */
+.sx-tuck .sx-pull{display:grid;place-items:center;position:fixed;left:50%;top:env(safe-area-inset-top,0px);z-index:2;
+  width:46px;height:20px;margin:0 0 0 -23px;padding:0;box-sizing:border-box;
+  border:1px solid var(--sx-line);border-top:0;border-radius:0 0 13px 13px;
+  background:color-mix(in srgb,var(--sx-paper) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:var(--app);cursor:pointer;opacity:.78;-webkit-tap-highlight-color:transparent;view-transition-name:sx-pull;
+  transform:translateY(var(--sx-py,0px));
+  transition:transform .34s var(--sx-ease-in),opacity .2s var(--sx-ease),background-color .2s var(--sx-ease)}
+.sx-tuck .sx-pull::before{content:"";position:absolute;inset:-6px -18px -14px}   /* a bigger target than it looks */
+.sx-tuck .sx-pull svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  transition:rotate .36s var(--sx-ease)}
+.sx-tuck .sx-pull:hover,.sx-tuck .sx-pull:focus-visible,.sx-tuck.sx-open .sx-pull{opacity:1}
+.sx-tuck .sx-pull:focus-visible{outline:2px solid var(--app);outline-offset:2px}
+.sx-tuck.sx-open .sx-pull{background:var(--sx-paper);transition:transform .46s cubic-bezier(.2,.9,.25,1.08),opacity .2s,background-color .2s}
+.sx-tuck.sx-open .sx-pull svg{rotate:180deg}
+@media (prefers-reduced-motion:reduce){ .sx-tuck .sx-in,.sx-tuck .sx-pull,.sx-tuck .sx-pull svg{transition:none!important} }
+@media print{ .sx-pull{display:none!important} }
+"""
+
+TUCK_JS = r"""<script>
+(function(){ /* suite: the bar hides behind a pull-out tab */
+  var bar=document.querySelector('.sx-bar.sx-tuck'), pull=document.getElementById('sx-pull');
+  var row=bar&&bar.querySelector('.sx-in'); if(!bar||!pull||!row) return;
+  function open(){ return bar.classList.contains('sx-open'); }
+  function drop(){ /* the tab rides down to sit just under the open bar */
+    pull.style.setProperty('--sx-py',Math.max(0,row.offsetTop+row.offsetHeight-pull.offsetTop-1)+'px'); }
+  function set(o){
+    if(o===open()) return;
+    if(o) drop(); else pull.style.removeProperty('--sx-py');
+    bar.classList.toggle('sx-open',o); row.inert=!o;
+    if(o) row.removeAttribute('aria-hidden'); else row.setAttribute('aria-hidden','true');
+    pull.setAttribute('aria-expanded',o?'true':'false'); pull.setAttribute('aria-label',o?'Hide your apps':'Show your apps');
+    if(!o){ /* anything the bar had open goes away with it */
+      ['sx-gbtn','sx-ibtn'].forEach(function(id){ var b=document.getElementById(id); if(b && b.getAttribute('aria-expanded')==='true') b.click(); });
+    }
+  }
+  row.inert=true; row.setAttribute('aria-hidden','true');
+  pull.addEventListener('click',function(e){ e.stopPropagation(); set(!open()); });
+  document.addEventListener('pointerdown',function(e){
+    if(!open()) return; var t=e.target;
+    if(t.closest && t.closest('.sx-in,.sx-pull,#sx-menu,#sx-ideas')) return;
+    set(false);
+  },true);
+  /* Esc closes the app grid or Ideas first, then the bar */
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape' || !open()) return;
+    var m=document.getElementById('sx-menu'), i=document.getElementById('sx-ideas');
+    if((m && !m.hidden) || (i && !i.hidden)) return;
+    set(false); pull.focus();
+  },true);
+  window.addEventListener('resize',function(){ if(open()) drop(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted) set(false); });
+})();
+</script>"""
 
 
 def icon_src(key, repo):
@@ -396,7 +482,7 @@ CSS = """<!-- suite:css vVERSION · shared by Kitchen, Grocery, Lift, DishLog, P
 /*IDEAS_CSS*/
 </style>
 <!-- /suite:css -->"""
-CSS = CSS.replace("/*IDEAS_CSS*/", IDEAS_CSS)
+CSS = CSS.replace("/*IDEAS_CSS*/", IDEAS_CSS + TUCK_CSS)
 
 
 GRID_ICON = '<rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/>'
@@ -596,16 +682,19 @@ def bar(here, repo):
         cells.append('<a class="sx-cell" style="--c:var(--sx-%s)" href="%s"%s><img src="%s" alt="" width="54" height="54" decoding="async"><b>%s</b></a>'
                      % (key, href, attr, icon_src(key, repo), label))
     extra = " sx-dark" if here in ("protocol", "gamelog", "lift") else ""
-    return ('<!-- suite:bar -->\n<nav class="sx-bar%(extra)s" style="--app:var(--sx-%(here)s)" data-app="%(here)s" aria-label="Your apps"><div class="sx-in">\n'
+    tuck = here not in NO_TUCK
+    if tuck:
+        extra += " sx-tuck"
+    return ('<!-- suite:bar -->\n<nav class="sx-bar%(extra)s" style="--app:var(--sx-%(here)s)" data-app="%(here)s" aria-label="Your apps">%(pull)s<div class="sx-in">\n'
             '  <div class="sx-id"><img class="sx-tile" src="%(icon)s" alt="" width="32" height="32"><span class="sx-name">%(label)s</span></div>\n'
             '  <div class="sx-tabs">\n    %(tabs)s\n  </div>\n'
             '  %(ibtn)s\n'
             '  <button class="sx-gbtn" id="sx-gbtn" type="button" aria-label="Your apps" aria-haspopup="true" aria-expanded="false" aria-controls="sx-menu">'
             '<svg viewBox="0 0 24 24" aria-hidden="true">%(grid)s</svg></button>\n'
             '</div>\n<div class="sx-menu" id="sx-menu" hidden><div class="sx-pop">\n    %(cells)s\n</div></div>\n%(panel)s\n</nav>\n%(js)s\n<!-- /suite:bar -->'
-            % dict(extra=extra, here=here, icon=icon_src(here, repo), label=cur[0], tabs="\n    ".join(tabs),
+            % dict(extra=extra, here=here, pull=(PULL_BTN if tuck else ""), icon=icon_src(here, repo), label=cur[0], tabs="\n    ".join(tabs),
                    ibtn=IDEAS_BTN, grid=GRID_ICON, cells="\n    ".join(cells), panel=IDEAS_PANEL,
-                   js=MENU_JS + "\n" + IDEAS_JS + "\n" + MOTION_JS))
+                   js=MENU_JS + "\n" + IDEAS_JS + "\n" + (TUCK_JS + "\n" if tuck else "") + MOTION_JS))
 
 
 TARGETS = {  # (repo, file) -> app key
