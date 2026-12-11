@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="theme-color" content="#EEF0EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111510" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#14482F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12402A" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/grocery-32.png">
 <link rel="apple-touch-icon" href="icons/grocery-180.png">
@@ -676,65 +676,142 @@ footer{font-size:12.5px;color:var(--ink-faded);margin:22px 2px 0;line-height:1.5
 
 </style>
 <!-- /suite:css -->
-<!-- look: Grocery's own feel — "the receipt". Cool white paper, monospace numbers, dashed tear lines, square corners. -->
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,600&display=swap" rel="stylesheet">
+<!-- look: Grocery's own feel — "the route". Light paper, a forest header with your trip drawn as a transit line,
+     every item hanging off one route line, stops as transit-style letter badges, food-colored qty stickers.
+     Inter Tight + DM Mono (no other app in the suite uses them); the italic Fraunces headline stays the shared serif moment. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <style id="look">
 :root{
-  --paper:#EEF0EA; --card:#FFFFFF; --ink:#1B1E1A; --ink-soft:#3F463D; --ink-faded:#5C6459;
-  --rule:#CDD2C6; --rule-soft:#E2E5DD; --today:#2D5840; --today-soft:#DCE8DF;
-  --green:#2D5840; --green-soft:#DCE8DF;
-  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --paper:#F5F6F1; --card:#FFFFFF; --ink:#0E1C14; --ink-soft:#3D4A41; --ink-faded:#56645A;
+  --rule:#E3E6DE; --rule-soft:#EEF0EA; --today:#1F6B45; --today-soft:#E3EFE5;
+  --green:#1F6B45; --green-soft:#E3EFE5; --orange:#C2401A; --orange-soft:#FDE7E0; --amber:#A8580A; --amber-soft:#FBEBD5;
+  --forest:#14482F; --mint:#CFEBD3; --mint-dim:#A9CDB4; --tomato:#F2552C; --rail:#DCE6DD; --rail-dot:#BFD0C3;
+  --mono:'DM Mono',ui-monospace,Menlo,monospace;
+  --lift:0 1px 2px rgba(14,28,20,.06),0 18px 40px -26px rgba(14,28,20,.28);
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --paper:#111510; --card:#1A1F18; --ink:#ECF0E8; --ink-soft:#C3CBBE; --ink-faded:#949E8F;
-    --rule:#343D31; --rule-soft:#252C23; --today:#7CC39A; --today-soft:#1D3124;
-    --green:#7CC39A; --green-soft:#1D3124; color-scheme:dark;
+    --paper:#0E1411; --card:#161E19; --ink:#EAF1EC; --ink-soft:#C3CEC6; --ink-faded:#97A59C;
+    --rule:#28322C; --rule-soft:#1F2823; --today:#7BCB9C; --today-soft:#1C3326;
+    --green:#7BCB9C; --green-soft:#1C3326; --orange:#FF8A66; --orange-soft:#3A2018; --amber:#E4BC4A; --amber-soft:#332913;
+    --forest:#12402A; --rail:#2A3A30; --rail-dot:#3E5246;
+    --lift:0 1px 0 rgba(255,255,255,.03),0 18px 40px -26px rgba(0,0,0,.7); color-scheme:dark;
   }
 }
-.sx-bar{--sx-paper:#EEF0EA; --sx-ink:#1B1E1A; --sx-dim:#5C6459; --sx-line:#CDD2C6; --sx-hover:#E2E5DD}
-@media (prefers-color-scheme:dark){ .sx-bar:not(.sx-light){--sx-paper:#111510; --sx-ink:#ECF0E8; --sx-dim:#949E8F; --sx-line:#343D31; --sx-hover:#20261E} }
+.sx-bar{--sx-paper:#F5F6F1; --sx-ink:#0E1C14; --sx-dim:#56645A; --sx-line:#E3E6DE; --sx-hover:#EBEEE7}
+@media (prefers-color-scheme:dark){ .sx-bar:not(.sx-light){--sx-paper:#0E1411; --sx-ink:#EAF1EC; --sx-dim:#97A59C; --sx-line:#28322C; --sx-hover:#1A231E} }
 
-body{font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif}
-/* the one shared serif moment */
-.mast h1{font-weight:600}
-.eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+body{font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.005em}
+.tag,.store-count,.group-head span+span,.toast,.spend .sp-hist small{font-family:var(--mono);letter-spacing:.02em}
 
-/* numbers read like a receipt */
-.big,.bar-row span:last-child,.store-count,.qty .qv,.ltot,.pchip,.price,.amt,.money b,
-.spend .sp-big,.spend .sp-hist small,.group-head span+span,.tag{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.big{font-weight:600;font-size:36px;letter-spacing:-.02em}
-.store-count{font-weight:600;border-radius:3px}
-.amt{font-size:12.5px}
+/* ---- the forest header: count, money and the trip drawn as a transit line ---- */
+.rhead{position:relative;overflow:hidden;background:var(--forest);color:#fff;
+  margin:calc(-18px - env(safe-area-inset-top,0px)) -18px 18px;padding:calc(22px + env(safe-area-inset-top,0px)) 20px 24px;border-radius:0 0 34px 34px}
+.rhead::after{content:"G";position:absolute;right:-48px;top:-56px;font:800 300px/1 'Inter Tight',sans-serif;letter-spacing:-.08em;color:rgba(207,235,211,.07);pointer-events:none}
+.rh-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rhead .eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--mint-dim)}
+.rhead .back{background:rgba(255,255,255,.12);border:0;color:#fff;font-weight:600;font-size:13px;border-radius:99px;padding:8px 13px;text-decoration:none}
+.rhead h1{position:relative;z-index:1;margin:20px 0 0;font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:500;font-size:20px;line-height:1;color:var(--mint)}
+.rh-count{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.rhead .big{font:700 84px/.82 'Inter Tight',sans-serif;letter-spacing:-.06em;color:#fff;font-variant-numeric:tabular-nums}
+.rh-side{padding-bottom:4px;min-width:0}
+.rhead .big-lbl{display:block;font-size:17px;font-weight:600;color:#fff;margin:0;line-height:1.2}
+.rhead .side-top{display:block;font-size:14px;font-weight:500;color:var(--mint-dim)}
+.rhead .money{position:relative;z-index:1;margin-top:12px;font-size:13.5px;color:var(--mint-dim)}
+.rhead .money b{color:#fff}
+.rhead .money small{color:var(--mint-dim);opacity:.85}
+.rhead.alldone .big{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+.rmap{position:relative;z-index:1;height:58px;margin:22px 4px 0}
+.rmap[hidden]{display:none}
+.rm-line,.rm-fill{position:absolute;left:14px;top:11px;height:6px;border-radius:3px}
+.rm-line{right:14px;background:rgba(207,235,211,.18)}
+.rm-fill{background:var(--mint);transition:width .7s var(--ease)}
+.rm-stop{position:absolute;top:0;width:40px;margin-left:-20px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;color:var(--mint-dim);font:400 11px var(--mono)}
+.rm-stop i{display:block;width:18px;height:18px;margin-top:5px;border-radius:50%;box-sizing:border-box;background:var(--forest);border:3px solid rgba(207,235,211,.45);transition:background .3s,border-color .3s,width .3s,height .3s,margin .3s}
+.rm-stop.past i,.rm-stop.done i{background:var(--mint);border-color:var(--mint)}
+.rm-stop.here{color:#fff;font-weight:500}
+.rm-stop.here i{width:28px;height:28px;margin-top:0;background:var(--tomato);border:0;box-shadow:0 0 0 6px rgba(242,85,44,.2)}
 
-/* paper slips: square, flat, torn edges */
-.hero,ul.card,.spend,.gear,.picks,.flagged,.store-note{border-radius:4px}
-.hero{box-shadow:0 1px 0 var(--rule)}
-ul.card{border-top:1.5px dashed var(--rule);border-bottom:1.5px dashed var(--rule);box-shadow:none;padding:2px 14px}
-li.item{border-top:1px dotted var(--rule)}
-.track,.track span,.spend .sp-track,.spend .sp-track span{border-radius:1px}
-.spend .sp-hist i{border-radius:2px 2px 0 0}
+/* ---- store card: one white card, every group hangs off one route line ---- */
+.store{margin-top:16px;background:var(--card);border-radius:28px;box-shadow:var(--lift);padding:6px 0 8px;overflow:hidden}
+.store-head{border:0;padding:14px 18px 6px;margin:0;align-items:center}
+.store-head h2{font-weight:700;font-size:15px;letter-spacing:.01em}
+.store-loc{font-size:12.5px}
+.store-count{border-radius:99px;font-size:11px;padding:5px 9px;background:var(--rule-soft)}
+.store-note{background:transparent;margin:0 18px 6px;padding:0;font-size:12.5px;color:var(--ink-faded)}
+.sortbtn{border-radius:99px;border:1px solid var(--rule);font-weight:600}
+.group{position:relative;margin:0;padding-left:58px;scroll-margin-top:72px}
+.group::before{content:"";position:absolute;left:27px;top:0;bottom:0;width:4px;background:var(--rail);transition:background .4s}
 
-/* store headers set like a till heading */
-.store-head{border-bottom:1.5px dashed var(--rule);padding-bottom:8px}
-.store-head h2{font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:.1em;text-transform:uppercase}
-.store-loc{font-family:var(--mono);font-size:12px}
-.group-head{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
-.notes-h{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.group.past::before,.group.here::before{background:var(--today)}
+.group.last::before{bottom:auto;height:calc(100% - 26px)}
+.group.first::before{top:30px}
+.group-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:62px;margin:0;padding:12px 18px 8px 0;box-sizing:border-box}
+.gbul{position:absolute;left:-44px;top:16px;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font:800 14px/1 'Inter Tight',sans-serif;letter-spacing:-.03em;background:var(--card);color:var(--today);box-shadow:inset 0 0 0 2.5px var(--today);transition:background .3s,color .3s,box-shadow .3s}
+.group.past .gbul,.group.gdone .gbul{background:var(--today);color:var(--card);box-shadow:none}
+.group.here .gbul{background:var(--tomato);color:#fff;box-shadow:0 0 0 6px rgba(242,85,44,.16)}
+.gtitle{display:block;min-width:0}
+.gkind{display:block;font:400 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faded);margin-bottom:2px}
+.gname{display:block;font-weight:700;font-size:20px;line-height:1.08;letter-spacing:-.02em;color:var(--ink)}
+.group-head span+span{flex:0 0 auto;font-size:11px;font-weight:400;text-transform:uppercase;border-radius:99px;padding:5px 9px;background:var(--rule-soft);color:var(--ink-faded)}
+.group.here .group-head span+span{background:var(--orange-soft);color:var(--orange)}
+.group.gdone .group-head span+span{background:var(--today-soft);color:var(--today)}
 
-/* checkboxes are square, like a stamp */
-.check{border-radius:4px;border-width:2px}
+ul.card{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0 18px 0 0;margin:0}
+#stores li.item{position:relative;border-top:1px solid var(--rule-soft);padding:12px 0}
+#stores li.item .check{position:absolute;left:-37px;top:17px;width:16px;height:16px;flex:none;margin:0;border-radius:50%;border:2.5px solid var(--rail-dot);background:var(--card);box-sizing:border-box}
+#stores .group.past li.item .check,#stores .group.here li.item .check{border-color:var(--today)}
+#stores li.item .check svg{width:10px;height:10px;stroke-width:4}
+#stores li.done .check{background:var(--today);border-color:var(--today)}
+li.item:active .check{scale:.85}
+.name{font-weight:600;font-size:16.5px;letter-spacing:-.01em}
+.amt{font-family:'Inter Tight',sans-serif;font-size:13px;letter-spacing:0;margin-top:2px}
+.stk.dot{min-width:0;width:10px;height:10px;padding:0;border-radius:3px;vertical-align:1px;margin-right:9px}
+.stk{display:inline-flex;align-items:center;justify-content:center;vertical-align:2px;min-width:28px;height:22px;box-sizing:border-box;padding:0 7px;margin-right:8px;border-radius:11px;
+  font:500 11px/1 var(--mono);letter-spacing:.01em;white-space:nowrap;background:var(--c,var(--mint));color:var(--k,#0E1C14);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 2px 8px -2px var(--c,transparent);transition:opacity .35s}
+li.done .stk{opacity:.4}
+.why{font-size:13px}
+.why.pick b{font-weight:700}
+.meta{gap:6px}
+.tag{border-radius:6px;font-size:10.5px;font-weight:500;text-transform:uppercase;padding:3px 7px}
+.pchip,.aisle,.qty,.ubtn,.swapbtn,.showall,.pick-chips button,.flagged .xchip,.costco-sw button,.spend .sp-row button,.flagged button.legacy{border-radius:99px}
+.pchip,.aisle{border:1px dashed var(--rule-dot,var(--rule));font-weight:600}
+.pchip.set{border-style:solid}
+.qty{border:1px solid var(--rule)}
+.swapbtn{border:0;background:var(--today-soft)}
+.missbtn{text-decoration-style:dotted}
+.xadd input,.aisle-input{border-radius:14px !important;border-width:1px}
+.xadd button{background:var(--forest) !important;color:#fff !important;border-radius:14px !important}
 
-/* controls: squarer, tighter */
-.seg{border-radius:6px}
-.seg button,.seg .sx-pill{border-radius:4px}
-.tag,.pchip,.qty,.ubtn,.swapbtn,.sortbtn,.aisle,.missbtn,.showall,.pick-chips button,.flagged .xchip,.costco-sw button,.spend .sp-row button,.flagged button.legacy{border-radius:4px}
-.xadd input,.xadd button,.aisle-input{border-radius:6px !important}
-.back{border-radius:6px}
-.primary,.secondary{border-radius:6px;letter-spacing:.02em}
-.secondary{border:1.5px solid var(--ink);background:transparent}
-.toast{border-radius:4px;font-family:var(--mono);font-weight:500}
-@media (min-width:900px){ .actionbar{border-radius:6px} }
+/* ---- side cards ---- */
+.seg{border-radius:99px;background:var(--card);border:0;box-shadow:var(--lift)}
+.seg button,.seg .sx-pill{border-radius:99px}
+.seg .sx-pill{background:var(--forest)}
+.seg button[aria-selected="true"]{color:#fff}
+.lede{margin:0 2px 14px}
+.flagged,.picks,.spend,.gear{background:var(--card);border-radius:22px;box-shadow:var(--lift)}
+.flagged h3,.picks h3,.spend h3{font-weight:700;letter-spacing:-.01em}
+.flagged ul.xlist{border-top:1px solid var(--rule-soft)}
+.flagged.empty{box-shadow:var(--lift)}
+.spend .sp-hist i{border-radius:6px 6px 2px 2px}
+.notes-h{font-weight:700;letter-spacing:-.01em}
+
+/* ---- dock ---- */
+.actionbar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:8px;border:0;border-radius:24px;
+  background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 1px 2px rgba(14,28,20,.08),0 18px 40px -16px rgba(14,28,20,.4),inset 0 0 0 1px var(--rule)}
+.primary,.secondary{border-radius:17px;font-weight:650}
+.primary{background:var(--forest);color:#fff}
+.secondary{background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--rule)}
+@media (prefers-color-scheme: dark){ .primary{color:#fff} .check svg{stroke:#0E1411} }
+.toast{border-radius:99px}
+@media (min-width:900px){
+  .rhead{margin:0 0 18px;padding:24px 22px 24px;border-radius:28px}
+  .actionbar{border-radius:24px;padding:8px;bottom:22px}
+  ul.card{display:block !important;padding:0 22px 0 0 !important}
+  ul.card li.item{box-shadow:none !important}
+}
+@media (prefers-reduced-motion: reduce){ .rm-fill,.rm-stop i,.group::before,.gbul{transition:none} .rhead.alldone .big{animation:none} }
 </style>
 </head>
 <body>
@@ -1114,28 +1191,14 @@ li.item{border-top:1px dotted var(--rule)}
 
 <main class="wrap">
 <div class="g-side">
-  <header class="mast rise" style="--i:0">
-    <div>
-      <div class="eyebrow" id="weekLabel"></div>
-      <h1>Grocery list</h1>
-    </div>
-    <a class="back" href="index.html">‹ Kitchen</a>
+  <header class="rhead rise" style="--i:0" id="hero" aria-label="Shopping progress">
+    <div class="rh-top"><span class="eyebrow" id="weekLabel"></span><a class="back" href="index.html">Kitchen</a></div>
+    <h1>Grocery list</h1>
+    <div class="rh-count"><span class="big" id="count">0</span><span class="rh-side"><span class="big-lbl" id="countLabel">things left</span><span class="side-top" id="sideTop"></span></span></div>
+    <div class="money" id="money"></div>
+    <nav class="rmap" id="rmap" aria-label="Your route through the store"></nav>
+    <div id="bars" hidden></div>
   </header>
-
-  <section class="hero rise" style="--i:1" id="hero" aria-label="Shopping progress">
-    <div class="ring-wrap">
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
-      </svg>
-      <div class="ring-center"><div class="big" id="count">0</div><div class="big-lbl" id="countLabel">left</div></div>
-    </div>
-    <div class="side">
-      <div class="side-top" id="sideTop"></div>
-      <div class="bars" id="bars"></div>
-      <div class="money" id="money"></div>
-    </div>
-  </section>
 
   <p class="lede rise" style="--i:2" id="lede"></p>
   <div id="flagged" class="rise" style="--i:2"></div>
@@ -1521,7 +1584,7 @@ function itemHTML(st, si, gi, ii, it){
   var wasMissed = lastMiss[pk] && lastMiss[pk] < WEEK_START;
   return '<li class="item' + (done ? " done" : "") + (miss ? " missed" : "") + '" data-id="' + id + '" role="checkbox" tabindex="0" aria-checked="' + done + '">' +
     '<span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>' +
-    '<span class="body"><span class="name">' + esc(it.dn || it.n) + '</span>' +
+    '<span class="body">' + stickerHTML(st, gi, it, pk) + '<span class="name">' + esc(it.dn || it.n) + '</span>' +
     '<span class="amt">' + (miss ? 'Not there this trip — it stays on for next time' : esc(it.a)) + '</span>' +
     (it.w && !miss ? '<span class="why">' + esc(it.w) + '</span>' : '') +
     (it.pick && !miss ? '<span class="why pick"><b>How to pick:</b> ' + esc(it.pick) + '</span>' : '') +
@@ -1556,14 +1619,14 @@ function render(){
       var cur = null;
       rows.forEach(function(r){
         if(r.label !== cur){ if(cur !== null) html += '</ul></div>'; cur = r.label;
-          html += '<div class="group"><div class="group-head"><span>' + esc(cur) + '</span><span></span></div><ul class="card">'; }
+          html += '<div class="group" data-g="' + si + '-a-' + esc(cur) + '"><div class="group-head">' + groupTitle(cur) + '<span></span></div><ul class="card">'; }
         html += itemHTML(st, si, r.gi, r.ii, r.it);
       });
       if(cur !== null) html += '</ul></div>';
     } else {
       st.groups.forEach(function(g, gi){
         var anyW = g.items.some(function(it){ return wanted(it,st,g); });
-        html += '<div class="group"' + (anyW ? '' : ' hidden') + '><div class="group-head"><span>' + esc(g.name) + '</span><span id="gl-' + si + '-' + gi + '"></span></div><ul class="card">';
+        html += '<div class="group"' + (anyW ? '' : ' hidden') + ' data-g="' + si + '-' + gi + '"><div class="group-head">' + groupTitle(g.name) + '<span id="gl-' + si + '-' + gi + '"></span></div><ul class="card">';
         g.items.forEach(function(it, ii){ if(wanted(it,st,g)) html += itemHTML(st, si, gi, ii, it); });
         html += '</ul></div>';
       });
@@ -1576,6 +1639,66 @@ function render(){
   updateCounts(false);
 }
 
+
+/* ===== the route (2026.12.11): stops are the groups you walk through, drawn as a transit line ===== */
+function stopLetter(name){
+  var n = String(name).toLowerCase(), m = /aisle\s*(\d+)/.exec(n); if(m) return m[1];
+  var L = [["produce","P"],["meat","M"],["deli","M"],["dairy","D"],["bread","D"],["freezer","F"],["fridge","F"],["pantry","Pa"],["bulk","B"],["stand-in","C"],["costco","C"],["other spot","•"],["no aisle","?"],["picnic","Pi"]];
+  for(var i = 0; i < L.length; i++){ if(n.indexOf(L[i][0]) >= 0) return L[i][1]; }
+  var t = n.split(/\s+[—–-]\s+/).pop(); return (t.charAt(0) || "?").toUpperCase();
+}
+function groupTitle(name){
+  var parts = String(name).split(/\s+[—–-]\s+/), kind = parts.length > 1 ? parts[0] : "", nm = parts.length > 1 ? parts.slice(1).join(" — ") : String(name);
+  nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+  return '<span class="gtitle"><b class="gbul" aria-hidden="true">' + esc(stopLetter(name)) + '</b>' + (kind ? '<i class="gkind">' + esc(kind) + '</i>' : '') + '<b class="gname">' + esc(nm) + '</b></span>';
+}
+/* a sticker in the food's own color; matched by name, falling back to the group's feel */
+var FOOD_COLORS = [["banana","#F2D04B"],["pineapple","#EBBE45"],["apple","#E0525C"],["mandarin","#F5A13A"],["orange","#F5A13A"],["cuties","#F5A13A"],["pear","#DCCB72"],["strawb","#EE4B57"],
+  ["watermelon","#EC5B6E"],["lettuce","#A6D166"],["spinach","#5E9E4A"],["carrot","#F08A3A"],["onion","#E8D3B0"],["potato","#C9A574"],["tomato","#E5483D"],
+  ["turkey","#EDC1A5"],["provolone","#F5E6A8"],["cheese","#F2D46A"],["beef","#CF4458"],["chicken","#F1C9A0"],["sausage","#C8644A"],["egg","#F4EADB"],["milk","#E3ECF2"],
+  ["yoplait","#F6A9BC"],["yogurt","#F6A9BC"],["sourdough","#DDA56B"],["bread","#DDA56B"],["tortilla","#EEDCAE"],["rice","#EFEAD8"],["pasta","#EBCB7A"],["oat","#D9C08E"],
+  ["peanut","#C4834A"],["honey","#F0B13A"],["butter","#F6E3A0"],["sauce","#C8402A"],["rao","#C8402A"],["frozen","#B9DCEB"],["protein bar","#8C6A4F"],["coffee","#6E4B34"]];
+function hexLight(h){ var n = parseInt(h.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 160; }
+function foodColor(it, g){
+  var n = String((it.dn || "") + " " + it.n).toLowerCase();
+  for(var i = 0; i < FOOD_COLORS.length; i++){ if(n.indexOf(FOOD_COLORS[i][0]) >= 0) return FOOD_COLORS[i][1]; }
+  var gn = g ? String(g.name).toLowerCase() : "";
+  return gn.indexOf("produce") >= 0 ? "#A6D166" : gn.indexOf("freez") >= 0 ? "#B9DCEB" : gn.indexOf("bulk") >= 0 ? "#D9B48A" : "#CFEBD3";
+}
+function stickerHTML(st, gi, it, pk){
+  var c = foodColor(it, st.groups[gi]), q = qtyLabel(pk, it);
+  if(/^\u00d7 1$/.test(q)) return '<span class="stk dot" style="--c:' + c + '" aria-hidden="true"></span>';
+  return '<span class="stk" style="--c:' + c + ';--k:' + (hexLight(c) ? "rgba(14,28,20,.85)" : "#fff") + '" aria-hidden="true">' + esc(q) + '</span>';
+}
+function renderRoute(){
+  var host = document.getElementById("rmap"); if(!host) return;
+  var groups = Array.prototype.filter.call(document.querySelectorAll("#stores .group"), function(g){
+    return !g.hidden && g.offsetParent !== null && g.querySelector("li.item"); });
+  var cur = -1;
+  var info = groups.map(function(g, i){
+    var left = g.querySelectorAll("li.item:not(.done):not(.missed)").length;
+    if(left && cur < 0) cur = i;
+    return {g:g, left:left, letter:(g.querySelector(".gbul") || {}).textContent || "", name:(g.querySelector(".gname") || {}).textContent || ""};
+  });
+  var allDone = cur < 0; if(allDone) cur = info.length - 1;
+  info.forEach(function(x, i){
+    x.g.classList.toggle("past", i < cur || allDone);
+    x.g.classList.toggle("here", i === cur && !allDone);
+    x.g.classList.toggle("gdone", !x.left);
+    x.g.classList.toggle("first", i === 0);
+    x.g.classList.toggle("last", i === info.length - 1);
+  });
+  if(info.length < 2){ host.hidden = true; host.innerHTML = ""; return; }
+  host.hidden = false;
+  var span = info.length - 1, pct = function(i){ return "calc(14px + (100% - 28px) * " + (i / span).toFixed(4) + ")"; };
+  host.innerHTML = '<span class="rm-line"></span><span class="rm-fill" style="width:calc((100% - 28px) * ' + ((allDone ? span : cur) / span).toFixed(4) + ')"></span>' +
+    info.map(function(x, i){
+      var cls = i === cur && !allDone ? "here" : (i < cur || allDone) ? "past" : (!x.left ? "done" : "");
+      return '<button type="button" class="rm-stop ' + cls + '" data-i="' + i + '" style="left:' + pct(i) + '" aria-label="' + esc(x.name) + (x.left ? ", " + x.left + " left" : ", done") + '"><i></i>' + esc(x.letter) + '</button>';
+    }).join("");
+  host.onclick = function(e){ var b = e.target.closest(".rm-stop"); if(!b) return; var x = info[+b.getAttribute("data-i")];
+    if(x) x.g.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block: "start"}); };
+}
 /* ---- counts, ring, and per-store progress ---- */
 var shownLeft = null, storeWasDone = {};
 function tally(){
@@ -1596,9 +1719,9 @@ function updateCounts(fromTap){
   var fg = document.getElementById("ringFg");
   if(fg) fg.style.strokeDashoffset = String(C * (1 - (t.total ? done / t.total : 0)));
   var el = document.getElementById("count"), lbl = document.getElementById("countLabel");
-  if(t.left === 0){ el.textContent = "\u2713"; lbl.textContent = "all done"; }
+  if(t.left === 0){ el.textContent = "\u2713"; lbl.textContent = "all in the cart"; }
   else {
-    lbl.textContent = "left";
+    lbl.textContent = t.left === 1 ? "thing left" : "things left";
     var from = (shownLeft == null || !fromTap || reduceMotion()) ? t.left : shownLeft, to = t.left;
     if(from === to){ el.textContent = to; }
     else { var t0 = Date.now(); (function step(){ var k = Math.min(1, (Date.now() - t0) / 380);
@@ -1625,6 +1748,7 @@ function updateCounts(fromTap){
     storeWasDone[si] = isDone;
     s.groups.forEach(function(gl, gi){ var g = document.getElementById("gl-" + si + "-" + gi); if(g) g.textContent = gl ? gl + " left" : "\u2713"; });
   });
+  renderRoute();
   updateMoney();
 }
 
@@ -1964,7 +2088,7 @@ document.getElementById("resetBtn").addEventListener("click", function(){
 });
 
 /* ---- start ---- */
-var BUILD="2026.11.12-f";   /* date + letter, like Daily Protocol */
+var BUILD="2026.12.11-a";   /* date + letter, like Daily Protocol */
 load();
 document.getElementById("weekLabel").textContent = WEEK_LABEL;
 document.title = "Grocery \u2014 " + WEEK_LABEL;
