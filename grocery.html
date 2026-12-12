@@ -856,6 +856,22 @@ dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
 .gdlg .acts .pri{background:var(--forest);color:#fff}
 .gdlg .acts .sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
 .gdlg .lnk{background:none;border:0;padding:0;margin-top:12px;font:inherit;font-size:13px;color:var(--ink-faded);text-decoration:underline;cursor:pointer}
+/* ---- WinCo route: edit the stop order, move an item to another section (2026.12.12-d) ---- */
+.movebtn{font:inherit;font-size:12px;font-weight:600;border:1px dashed var(--rule-dot,var(--rule));background:transparent;color:var(--ink-faded);border-radius:99px;padding:3px 10px;cursor:pointer}
+.movebtn.set{color:var(--ink);border-style:solid}
+.routebtn{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--rule);background:transparent;color:var(--ink-soft);border-radius:99px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.routebtn:active,.movebtn:active{scale:.96}
+.rlist{list-style:none;margin:0;padding:0;max-height:min(58vh,520px);overflow:auto;border-top:1px solid var(--rule-soft,var(--rule))}
+.rlist li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule-soft,var(--rule))}
+.rlist .rn{flex:0 0 22px;font:400 11px var(--mono);color:var(--ink-faded);text-align:right}
+.rlist .rb{flex:0 0 30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--rule-soft,#eee);font-weight:700;font-size:13px;color:var(--ink)}
+.rlist .rl{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--ink)}
+.rlist .rl small{display:block;font:400 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faded);font-weight:400}
+.rlist .mv{flex:0 0 38px;height:38px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center}
+.rlist .mv:disabled{opacity:.3;cursor:default}
+.rlist.pick li{cursor:pointer}
+.rlist.pick li[aria-checked="true"] .rb{background:var(--forest);color:#fff}
+.rlist.pick li[aria-checked="true"] .rl{color:var(--forest)}
 @media (prefers-reduced-motion: reduce){ .rm-fill,.rm-stop i,.group::before,.gbul{transition:none} .rhead.alldone .big{animation:none} }
 </style>
 </head>
@@ -1264,6 +1280,18 @@ dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
   <button class="secondary" id="resetBtn" type="button">Reset</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="gdlg" id="routeDlg"><form method="dialog">
+  <h3>Your route through WinCo</h3>
+  <p>The list follows these stops top to bottom. The starting order is a typical WinCo walk (produce at the door, cold stuff last), not a map of your store, so move stops to match how you actually walk it.</p>
+  <ul class="rlist" id="routeList"></ul>
+  <div class="acts"><button class="sec" type="button" id="routeReset">Reset</button><button class="pri" type="submit">Done</button></div>
+</form></dialog>
+<dialog class="gdlg" id="catDlg"><form method="dialog">
+  <h3 id="catTitle">Move to…</h3>
+  <p id="catMsg"></p>
+  <ul class="rlist pick" id="catList" role="radiogroup"></ul>
+  <div class="acts"><button class="sec" type="button" id="catAuto">Back to automatic</button><button class="pri" type="submit">Done</button></div>
+</form></dialog>
 <dialog class="gdlg" id="syncDlg"><form method="dialog" id="syncForm">
   <h3>Sync</h3>
   <p id="syncMsg"></p>
@@ -1661,6 +1689,7 @@ function itemHTML(st, si, gi, ii, it){
       (it.alts ? '<button type="button" class="swapbtn" data-swap="' + id + '">Switch to ' + esc(it.alts[it.alt].label) + '</button>' : '') +
       priceChip(pk, it.p, it) + qtyHTML(pk, it) +
       '<button type="button" class="aisle' + (note ? "" : " empty") + '" data-note="' + esc(key) + '">' + esc(note || "Add aisle") + '</button>' +
+      '<button type="button" class="movebtn' + (catOverride(it) ? " set" : "") + '" data-move="' + id + '" aria-label="Move ' + esc(it.dn || it.n) + ' to another section">Move</button>' +
       (done ? '' : '<button type="button" class="missbtn" data-miss="' + id + '">' + (miss ? 'Back on list' : 'Not there') + '</button>') +
     '</span></span></li>';
 }
@@ -1668,36 +1697,26 @@ function render(){
   var html = "";
   DATA.forEach(function(st, si){
     var anyS = st.groups.some(function(g){ return g.items.some(function(it){ return wanted(it,st,g); }); });
-    var hasNums = st.groups.some(function(g){ return g.items.some(function(it){ return wanted(it,st,g) && aisleNum(aisles[noteKey(it.n)]) != null; }); });
-    var sorted = SORT_AISLE && hasNums;
     html += '<section class="store' + (RENDERED ? '' : ' rise') + '" style="--i:' + (4 + si) + '" data-store="' + esc(st.store) + '"' + (anyS ? '' : ' hidden') + '>' +
       '<div class="store-head"><div><h2>' + esc(st.store) + '</h2><p class="store-loc">' + esc(st.loc) + '</p></div>' +
-      '<div class="store-tools">' + (hasNums ? '<button type="button" class="sortbtn" aria-pressed="' + sorted + '">Aisle order</button>' : '') +
+      '<div class="store-tools"><button type="button" class="routebtn" aria-haspopup="dialog">Edit route</button>' +
       '<span class="store-count" id="sc-' + si + '"></span></div></div>' +
       (st.note ? '<p class="store-note">' + esc(st.note) + '</p>' : '');
-    if(sorted){
-      /* one walking path through the store: numbered aisles in order, then
-         spots you described in words, then items with no aisle yet */
-      var rows = [], n = 0;
-      st.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if(!wanted(it,st,g)) return;
-        var note = aisles[noteKey(it.n)] || "", a = aisleNum(note);
-        rows.push({gi:gi, ii:ii, it:it, a:a, label: a != null ? "Aisle " + a : (note ? "Other spots" : "No aisle yet"), rank: a != null ? a : (note ? 1e6 : 2e6), o:n++}); }); });
-      rows.sort(function(x, y){ return x.rank - y.rank || x.o - y.o; });
-      var cur = null;
-      rows.forEach(function(r){
-        if(r.label !== cur){ if(cur !== null) html += '</ul></div>'; cur = r.label;
-          html += '<div class="group" data-g="' + si + '-a-' + esc(cur) + '"><div class="group-head">' + groupTitle(cur) + '<span></span></div><ul class="card">'; }
-        html += itemHTML(st, si, r.gi, r.ii, r.it);
-      });
-      if(cur !== null) html += '</ul></div>';
-    } else {
-      st.groups.forEach(function(g, gi){
-        var anyW = g.items.some(function(it){ return wanted(it,st,g); });
-        html += '<div class="group"' + (anyW ? '' : ' hidden') + ' data-g="' + si + '-' + gi + '"><div class="group-head">' + groupTitle(g.name) + '<span id="gl-' + si + '-' + gi + '"></span></div><ul class="card">';
-        g.items.forEach(function(it, ii){ if(wanted(it,st,g)) html += itemHTML(st, si, gi, ii, it); });
-        html += '</ul></div>';
-      });
-    }
+    /* one pass through the store: every item goes to its section (produce, deli,
+       frozen…), sections follow your route, and inside a section any numbered
+       aisle notes come first, lowest number first */
+    var bySec = {}, n = 0;
+    st.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if(!wanted(it,st,g)) return;
+      var c = catOf(it, g); (bySec[c] = bySec[c] || []).push({gi:gi, ii:ii, it:it, a:aisleNum(aisles[noteKey(it.n)]), o:n++}); }); });
+    routeOrder().forEach(function(c, ri){
+      var rows = bySec[c]; if(!rows) return;
+      rows.sort(function(x, y){ return (x.a == null ? 1e6 : x.a) - (y.a == null ? 1e6 : y.a) || x.o - y.o; });
+      var sec = SECTIONS[c];
+      html += '<div class="group" data-g="' + si + '-c-' + c + '"><div class="group-head">' + groupTitle(sec.z + " — " + sec.l, sec.b) +
+        '<span data-gl></span></div><ul class="card">';
+      rows.forEach(function(r){ html += itemHTML(st, si, r.gi, r.ii, r.it); });
+      html += '</ul></div>';
+    });
     html += '</section>';
   });
   document.getElementById("stores").innerHTML = html;
@@ -1707,6 +1726,118 @@ function render(){
 }
 
 
+/* ===== WinCo walking route (2026.12.12-d) =====
+   Every item is sorted into a store section, and the sections follow one walk
+   through the store. The starting order is a typical WinCo pass: produce by
+   the door, bulk bins, bakery, the deli and meat counters, the center aisles,
+   then dairy and frozen last so cold things spend the least time in the cart.
+   It is a guess at a typical store, not a map of the Provo one, so:
+   - "Edit route" reorders the stops (grocery_route_v1, synced).
+   - "Move" on an item puts it in another section (grocery_cat_v1, synced,
+     keyed by item name like aisle notes).
+   z = small label over the stop name, b = the letter on the route badge. */
+var SECTIONS = {
+  produce:   {l:"Produce",              b:"P",  z:"Fresh"},
+  bulk:      {l:"Bulk bins",            b:"B",  z:"Scoop + weigh"},
+  bakery:    {l:"Bakery + bread",       b:"Bk", z:"Fresh"},
+  deli:      {l:"Deli",                 b:"De", z:"Counter"},
+  meat:      {l:"Meat + seafood",       b:"M",  z:"Fresh"},
+  canned:    {l:"Canned + soup",        b:"Ca", z:"Center aisles"},
+  pasta:     {l:"Pasta, rice + sauce",  b:"Pa", z:"Center aisles"},
+  baking:    {l:"Baking + spices",      b:"Sp", z:"Center aisles"},
+  condiment: {l:"Condiments, PB + oil", b:"Co", z:"Center aisles"},
+  breakfast: {l:"Cereal + breakfast",   b:"Ce", z:"Center aisles"},
+  snacks:    {l:"Snacks + bars",        b:"Sn", z:"Center aisles"},
+  dairy:     {l:"Dairy + eggs",         b:"D",  z:"Cold"},
+  frozen:    {l:"Frozen",               b:"F",  z:"Cold"},
+  other:     {l:"Everything else",      b:"?",  z:"Anywhere"}
+};
+var ROUTE_DEFAULT = ["produce","bulk","bakery","deli","meat","canned","pasta","baking","condiment","breakfast","snacks","dairy","frozen","other"];
+var ROUTE_KEY = "grocery_route_v1", CAT_KEY = "grocery_cat_v1";
+var catOver = rjs(CAT_KEY, {});
+function routeOrder(){
+  var r = rjs(ROUTE_KEY, null), out = [];
+  if(Array.isArray(r)) r.forEach(function(c){ if(SECTIONS[c] && out.indexOf(c) < 0) out.push(c); });
+  ROUTE_DEFAULT.forEach(function(c){ if(out.indexOf(c) < 0) out.splice(Math.min(ROUTE_DEFAULT.indexOf(c), out.length), 0, c); });
+  return out;
+}
+/* first match wins, so "frozen strawberries" is frozen and "canned pears" is canned, not produce */
+var CAT_RULES = [
+  ["condiment", /peanut butter|almond butter/],
+  ["frozen",    /\bfrozen\b|\bfries\b|hash ?brown|ice cream|popsicle|tater/],
+  ["canned",    /\bcanned\b|\bsoup\b|\bbeans\b|\bpouch|broth|tuna|chili\b/],
+  ["deli",      /fresh-sliced|\bdeli\b|rotisserie|salami|pepperoni|provolone|lunch ?meat|hummus/],
+  ["meat",      /ground (beef|turkey)|\bbeef\b|steak|\bpork\b|chicken (breast|thigh)|\bsausage|bacon|salmon|\bfish\b|shrimp|tyson/],
+  ["dairy",     /\bmilk\b|\beggs?\b|yogurt|yoplait|cheddar|cheese|\bbutter\b|sour cream|cottage|creamer/],
+  ["bakery",    /\bbread\b|sourdough|\bbuns?\b|bagel|tortilla|muffin|english muffin/],
+  ["produce",   /banana|\bapples?\b|orange|mandarin|cuties|strawberr|grapes?\b|watermelon|pineapple|melon|lettuce|onion|carrot|potato|tomato|avocado|spinach|cucumber|broccoli|berries|lemon|lime|celery|\bpeppers?\b|garlic bulb|cilantro/],
+  ["pasta",     /pasta|\brice\b|marinara|\brao|spaghetti|noodle|mac (and|&) cheese/],
+  ["breakfast", /cereal|cheerios|granola|oatmeal|\boats\b|pancake/],
+  ["condiment", /ketchup|\bmayo|mustard|dressing|caesar|vinegar|\boil\b|salsa|honey|peanut butter|\bjam\b|jelly|syrup/],
+  ["snacks",    /cracker|ritz|chips|protein bar|\bbars?\b|cookie|pretzel|popcorn|nuts\b/],
+  ["baking",    /flour|sugar|seasoning|powder|cinnamon|oregano|spice|baking|chia|vanilla/]
+];
+function catAuto(it, g){
+  if(it.c && SECTIONS[it.c]) return it.c;
+  var gn = String(g && g.name || "").toLowerCase();
+  if(/bulk/.test(gn)) return "bulk";   /* things you listed under bulk bins are scooped there, spices included */
+  var n = String((it.dn || "") + " " + it.n).toLowerCase();
+  for(var i = 0; i < CAT_RULES.length; i++){ if(CAT_RULES[i][1].test(n)) return CAT_RULES[i][0]; }
+  if(/produce/.test(gn)) return "produce";
+  if(/freez/.test(gn)) return "frozen";
+  if(/dairy/.test(gn)) return "dairy";
+  if(/deli/.test(gn)) return "deli";
+  if(/meat/.test(gn)) return "meat";
+  if(/pantry/.test(gn)) return "canned";
+  return "other";
+}
+function catOverride(it){ var c = catOver[noteKey(it.n)]; return SECTIONS[c] ? c : null; }
+function catOf(it, g){ return catOverride(it) || catAuto(it, g); }
+
+function openRoute(){ paintRoute(); document.getElementById("routeDlg").showModal(); }
+function paintRoute(){
+  var r = routeOrder(), counts = {};
+  DATA.forEach(function(st){ st.groups.forEach(function(g){ g.items.forEach(function(it){ if(wanted(it,st,g)){ var c = catOf(it,g); counts[c] = (counts[c] || 0) + 1; } }); }); });
+  document.getElementById("routeList").innerHTML = r.map(function(c, i){ var s = SECTIONS[c], k = counts[c] || 0;
+    return '<li><span class="rn">' + (i + 1) + '</span><span class="rb">' + esc(s.b) + '</span><span class="rl">' + esc(s.l) +
+      '<small>' + (k ? k + " on this week's list" : "nothing this week") + '</small></span>' +
+      '<button type="button" class="mv" data-up="' + i + '" aria-label="Move ' + esc(s.l) + ' earlier"' + (i ? '' : ' disabled') + '>↑</button>' +
+      '<button type="button" class="mv" data-dn="' + i + '" aria-label="Move ' + esc(s.l) + ' later"' + (i < r.length - 1 ? '' : ' disabled') + '>↓</button></li>'; }).join("");
+}
+document.getElementById("routeList").addEventListener("click", function(e){
+  var b = e.target.closest(".mv"); if(!b || b.disabled) return;
+  var r = routeOrder(), up = b.hasAttribute("data-up"), i = +(b.getAttribute(up ? "data-up" : "data-dn")), j = up ? i - 1 : i + 1;
+  if(j < 0 || j >= r.length) return;
+  var t = r[i]; r[i] = r[j]; r[j] = t; wjs(ROUTE_KEY, r);
+  paintRoute(); render();
+  var nb = document.querySelector('#routeList .mv[data-' + (up ? "up" : "dn") + '="' + j + '"]'); if(nb && !nb.disabled) nb.focus();
+});
+document.getElementById("routeReset").addEventListener("click", function(){ try{ localStorage.removeItem(ROUTE_KEY); }catch(er){} paintRoute(); render(); toast("Back to the usual WinCo order"); });
+
+var MOVE_ID = null;
+function openMove(id){
+  var f = itemAt(id); if(!f) return; MOVE_ID = id;
+  var auto = catAuto(f.it, f.g), cur = catOf(f.it, f.g);
+  document.getElementById("catTitle").textContent = "Where is " + (f.it.dn || f.it.n) + "?";
+  document.getElementById("catMsg").textContent = "Pick the section it's in at your store. It stays there every week. Automatic guess: " + SECTIONS[auto].l + ".";
+  document.getElementById("catAuto").hidden = !catOverride(f.it);
+  document.getElementById("catList").innerHTML = routeOrder().map(function(c){ var s = SECTIONS[c];
+    return '<li role="radio" tabindex="0" data-c="' + c + '" aria-checked="' + (c === cur) + '"><span class="rb">' + esc(s.b) + '</span><span class="rl">' + esc(s.l) +
+      (c === auto ? '<small>automatic guess</small>' : '') + '</span></li>'; }).join("");
+  document.getElementById("catDlg").showModal();
+}
+function setMove(c){
+  var f = itemAt(MOVE_ID); if(!f) return; var k = noteKey(f.it.n);
+  if(!c || c === catAuto(f.it, f.g)) delete catOver[k]; else catOver[k] = c;
+  wjs(CAT_KEY, catOver); document.getElementById("catDlg").close(); render();
+  toast((f.it.dn || f.it.n) + " → " + SECTIONS[catOf(f.it, f.g)].l);
+}
+document.getElementById("catList").addEventListener("click", function(e){ var li = e.target.closest("li[data-c]"); if(li) setMove(li.getAttribute("data-c")); });
+document.getElementById("catList").addEventListener("keydown", function(e){ var li = e.target.closest("li[data-c]"); if(li && (e.key === " " || e.key === "Enter")){ e.preventDefault(); setMove(li.getAttribute("data-c")); } });
+document.getElementById("catAuto").addEventListener("click", function(){ setMove(null); });
+/* another device changed the route or a section while this page is open */
+window.addEventListener("storage", function(e){ if(e.key === CAT_KEY || e.key === ROUTE_KEY){ catOver = rjs(CAT_KEY, {}); render(); } });
+
 /* ===== the route (2026.12.11): stops are the groups you walk through, drawn as a transit line ===== */
 function stopLetter(name){
   var n = String(name).toLowerCase(), m = /aisle\s*(\d+)/.exec(n); if(m) return m[1];
@@ -1714,10 +1845,10 @@ function stopLetter(name){
   for(var i = 0; i < L.length; i++){ if(n.indexOf(L[i][0]) >= 0) return L[i][1]; }
   var t = n.split(/\s+[—–-]\s+/).pop(); return (t.charAt(0) || "?").toUpperCase();
 }
-function groupTitle(name){
+function groupTitle(name, letter){
   var parts = String(name).split(/\s+[—–-]\s+/), kind = parts.length > 1 ? parts[0] : "", nm = parts.length > 1 ? parts.slice(1).join(" — ") : String(name);
   nm = nm.charAt(0).toUpperCase() + nm.slice(1);
-  return '<span class="gtitle"><b class="gbul" aria-hidden="true">' + esc(stopLetter(name)) + '</b>' + (kind ? '<i class="gkind">' + esc(kind) + '</i>' : '') + '<b class="gname">' + esc(nm) + '</b></span>';
+  return '<span class="gtitle"><b class="gbul" aria-hidden="true">' + esc(letter || stopLetter(name)) + '</b>' + (kind ? '<i class="gkind">' + esc(kind) + '</i>' : '') + '<b class="gname">' + esc(nm) + '</b></span>';
 }
 /* a sticker in the food's own color; matched by name, falling back to the group's feel */
 var FOOD_COLORS = [["banana","#F2D04B"],["pineapple","#EBBE45"],["apple","#E0525C"],["mandarin","#F5A13A"],["orange","#F5A13A"],["cuties","#F5A13A"],["pear","#DCCB72"],["strawb","#EE4B57"],
@@ -1813,7 +1944,9 @@ function updateCounts(fromTap){
     sc.classList.toggle("done", isDone);
     if(fromTap && isDone && !storeWasDone[si] && !reduceMotion()){ sc.classList.remove("pop"); void sc.offsetWidth; sc.classList.add("pop"); }
     storeWasDone[si] = isDone;
-    s.groups.forEach(function(gl, gi){ var g = document.getElementById("gl-" + si + "-" + gi); if(g) g.textContent = gl ? gl + " left" : "\u2713"; });
+    var sec = document.querySelector('.store[data-store="' + st.store + '"]');
+    if(sec) Array.prototype.forEach.call(sec.querySelectorAll(".group"), function(g){ var sp = g.querySelector("[data-gl]"); if(!sp) return;
+      var gl = g.querySelectorAll("li.item:not(.done):not(.missed)").length; sp.textContent = gl ? gl + " left" : "\u2713"; });
   });
   renderRoute();
   updateMoney();
@@ -2011,7 +2144,8 @@ document.getElementById("stores").addEventListener("click", function(e){
   var swb = e.target.closest(".swapbtn"); if(swb){ e.stopPropagation(); var sf = itemAt(swb.getAttribute("data-swap"));
     if(sf && sf.it.alts){ SWAP[sf.it.sw] = sf.it.alt; try{ localStorage.setItem(SWAP_KEY, JSON.stringify(SWAP)); }catch(er){} applySwap(sf.it); render(); toast("This week: " + sf.it.alts[sf.it.cur].label); } return; }
   var mb = e.target.closest(".missbtn"); if(mb){ e.stopPropagation(); toggleMiss(mb.getAttribute("data-miss")); return; }
-  var sb = e.target.closest(".sortbtn"); if(sb){ e.stopPropagation(); SORT_AISLE = !SORT_AISLE; lsSet(SORT_KEY, SORT_AISLE ? "1" : "0"); render(); return; }
+  var rb = e.target.closest(".routebtn"); if(rb){ e.stopPropagation(); openRoute(); return; }
+  var mv = e.target.closest(".movebtn"); if(mv){ e.stopPropagation(); openMove(mv.getAttribute("data-move")); return; }
   var chip = e.target.closest(".aisle");
   if(chip){ e.stopPropagation(); editAisle(chip); return; }
   var li = e.target.closest("li.item"); if(li) toggle(li);
@@ -2218,7 +2352,7 @@ window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); 
 window.addEventListener("appinstalled", function(){ lsSet(INSTALL_KEY,"1"); renderInstall(); });
 
 /* ---- start ---- */
-var BUILD="2026.12.12-c";   /* date + letter, like Daily Protocol */
+var BUILD="2026.12.12-d";   /* date + letter, like Daily Protocol */
 load();
 document.getElementById("weekLabel").textContent = WEEK_LABEL;
 document.title = "Grocery \u2014 " + WEEK_LABEL;
