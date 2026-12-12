@@ -811,6 +811,51 @@ li.done .stk{opacity:.4}
   ul.card{display:block !important;padding:0 22px 0 0 !important}
   ul.card li.item{box-shadow:none !important}
 }
+
+/* ---- Running low (moved from Kitchen), sync, install ---- */
+.lowp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.lowp-h h3{margin:0;display:flex;align-items:center;gap:8px}
+.lowp-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:var(--tomato);color:#fff;font:500 11px/1 var(--mono)}
+.lowp-tog{flex:none;font:inherit;font-size:13px;font-weight:650;border:0;border-radius:99px;padding:8px 13px;background:var(--forest);color:#fff;cursor:pointer}
+.lowp-tog[aria-expanded="true"]{background:var(--rule-soft);color:var(--ink)}
+.lowchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.lowchip{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 13px;cursor:pointer;
+  transition:background-color .18s,border-color .18s,color .18s,scale .2s cubic-bezier(.3,1.35,.5,1)}
+.lowchip:active{scale:.95}
+.lowchip.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.lowchip small{font:500 10px var(--mono);opacity:.75}
+.lowchip[hidden]{display:none}
+.lowchips.all{max-height:none}
+.lowfind{display:flex;gap:8px;margin:2px 0 10px}
+.lowfind input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:10px 12px}
+.lowfind input:focus{outline:none;border-color:var(--today)}
+.lowfind button{border:0;background:var(--forest);color:#fff;font:inherit;font-weight:650;border-radius:14px;padding:0 16px;cursor:pointer}
+@media (prefers-color-scheme: dark){ .lowchip.on,.lowp-tog,.lowfind button{background:var(--today);border-color:var(--today);color:#0E1411} .lowp-tog[aria-expanded="true"]{background:var(--rule-soft);color:var(--ink)} }
+.rhead .back{cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px}
+.rhead .back i{width:7px;height:7px;border-radius:50%;background:var(--mint-dim);opacity:.6}
+.rhead .back.on i{background:#7FE0A1;opacity:1}
+.rhead .back.err i{background:var(--tomato);opacity:1}
+.install{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:22px;box-shadow:var(--lift);padding:14px 16px;margin:0 0 14px}
+.install img{width:44px;height:44px;border-radius:11px;flex:none}
+.install > div > b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
+.install p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.45}
+.install .row{display:flex;gap:8px;margin-top:10px}
+.install button{font:inherit;font-size:13px;font-weight:650;border-radius:99px;padding:7px 13px;cursor:pointer;border:1px solid var(--rule);background:transparent;color:var(--ink)}
+.install button.go{background:var(--forest);border-color:var(--forest);color:#fff}
+dialog.gdlg{border:0;padding:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(420px,calc(100vw - 32px));box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
+.gdlg form{padding:20px}
+.gdlg h3{margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.gdlg p{margin:0 0 14px;font-size:13.5px;color:var(--ink-soft);line-height:1.45}
+.gdlg label{display:block;font:400 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faded);margin:10px 0 5px}
+.gdlg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:11px 12px}
+.gdlg input:focus{outline:none;border-color:var(--today)}
+.gdlg .err{color:var(--orange);font-size:13px;min-height:18px;margin:8px 0 0}
+.gdlg .acts{display:flex;gap:8px;margin-top:14px}
+.gdlg .acts button{flex:1;font:inherit;font-weight:650;font-size:15px;border-radius:15px;padding:12px;cursor:pointer;border:0}
+.gdlg .acts .pri{background:var(--forest);color:#fff}
+.gdlg .acts .sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+.gdlg .lnk{background:none;border:0;padding:0;margin-top:12px;font:inherit;font-size:13px;color:var(--ink-faded);text-decoration:underline;cursor:pointer}
 @media (prefers-reduced-motion: reduce){ .rm-fill,.rm-stop i,.group::before,.gbul{transition:none} .rhead.alldone .big{animation:none} }
 </style>
 </head>
@@ -1192,7 +1237,7 @@ li.done .stk{opacity:.4}
 <main class="wrap">
 <div class="g-side">
   <header class="rhead rise" style="--i:0" id="hero" aria-label="Shopping progress">
-    <div class="rh-top"><span class="eyebrow" id="weekLabel"></span><a class="back" href="index.html">Kitchen</a></div>
+    <div class="rh-top"><span class="eyebrow" id="weekLabel"></span><button type="button" class="back" id="syncBtn" aria-haspopup="dialog"><i aria-hidden="true"></i><span id="syncLbl">Sync</span></button></div>
     <h1>Grocery list</h1>
     <div class="rh-count"><span class="big" id="count">0</span><span class="rh-side"><span class="big-lbl" id="countLabel">things left</span><span class="side-top" id="sideTop"></span></span></div>
     <div class="money" id="money"></div>
@@ -1200,6 +1245,7 @@ li.done .stk{opacity:.4}
     <div id="bars" hidden></div>
   </header>
 
+  <div id="install"></div>
   <p class="lede rise" style="--i:2" id="lede"></p>
   <div id="flagged" class="rise" style="--i:2"></div>
   <div id="picks" class="rise" style="--i:2"></div>
@@ -1209,7 +1255,7 @@ li.done .stk{opacity:.4}
   <div id="stores"></div>
   <section class="spend" id="spend" aria-label="Spending"></section>
 
-  <footer>WinCo every week, sized for about 7 home meals. Costco once a month for what keeps (chicken, chunks, sausage, cheese, Rao's, protein bars); it appears here on its own when it's due. Out of one of those before then? Add it to Running low in the app and it shows at the top here. Prices marked "est." come from older or out-of-area reports; the shelf tag wins.</footer>
+  <footer>WinCo every week, sized for about 7 home meals. Costco once a month for what keeps (chicken, chunks, sausage, cheese, Rao's, protein bars); it appears here on its own when it's due. Out of one of those before then? Tap it under Running low and it shows up here. Prices marked "est." come from older or out-of-area reports; the shelf tag wins.</footer>
 </div>
 </main>
 
@@ -1218,6 +1264,18 @@ li.done .stk{opacity:.4}
   <button class="secondary" id="resetBtn" type="button">Reset</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="gdlg" id="syncDlg"><form method="dialog" id="syncForm">
+  <h3>Sync</h3>
+  <p id="syncMsg"></p>
+  <div id="syncSet">
+    <label for="syncUrl">Worker address</label>
+    <input id="syncUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="https://kitchen-sync.skyfro04.workers.dev">
+    <label for="syncTok">Sync password</label>
+    <input id="syncTok" type="password" autocomplete="current-password" placeholder="Same as Kitchen → Settings">
+  </div>
+  <div class="err" id="syncErr" role="alert"></div>
+  <div class="acts"><button class="pri" type="button" id="syncGo">Connect</button><button class="sec" type="submit">Close</button></div>
+</form></dialog>
 
 <script>
 /* HOW THE SHOPPING WORKS NOW
@@ -1569,12 +1627,53 @@ function wanted(it, st, g){
   return SHOW_ALL || flagged(it) || !!BOUGHT[it.n];
 }
 function lowCount(){ var n=0, tot=0; DATA.forEach(function(st){ st.groups.forEach(function(g){ if(g.standin || !isStock(st,g)) return; g.items.forEach(function(it){ tot++; if(flagged(it)) n++; }); }); }); return [n,tot]; }
+/* ---- Running low: the tap-when-low list, moved here from Kitchen's Shop tab (Dec 2026) ----
+   Same storage (runningLow_v1) and the same keys Kitchen uses, so meals in
+   Kitchen still know what you're out of, and Kitchen's "Low?" buttons on a
+   recipe land here too. LOW_CHOICES is Kitchen's ingredient list (minus the
+   weekly fresh food, which is always on the list), copied at build time. */
+var LOW_CHOICES = {"cheddar":"Shredded cheddar","sausage":"Turkey sausage links","hashbrown":"Hash brown patties","butter":"Butter","honey":"Honey","pb":"Peanut butter","smalltort":"Regular tortillas","grapes":"Grapes","strawb":"Frozen strawberries","pineapple":"Frozen pineapple","granola":"Crunchy granola","bar":"Protein bars","cereal":"Cereal","pouch":"Chicken pouches","ritz":"Ritz crackers","mayo":"Mayo","ketchup":"Ketchup","carrots":"Baby carrots","garlic":"Garlic powder","cinnamon":"Ground cinnamon","oregano":"Dried oregano","vinegar":"Red wine vinegar","onion":"Onion","bun":"Burger buns","chicken":"Cooked chicken","broccoli":"Frozen broccoli florets","caesar":"Caesar dressing","fries":"Frozen fries","pepperoni":"Pepperoni","salami":"Genoa salami","oil":"Olive oil","taco":"Mild taco seasoning","pasta":"Pasta","marinara":"Rao's marinara","chunks":"Breaded chicken chunks","chia":"Chia seeds"};
+var LOWOPEN_KEY = "lowPanelOpen_v1";   /* this device only, not synced */
+var LOWQ = "";
+function lowName(k, f){ return (f && f[k] && f[k].n) || LOW_CHOICES[k] || k; }
+function toggleLowChip(k){
+  var f = loadFlags();
+  if(f[k]) delete f[k]; else f[k] = {n: LOW_CHOICES[k] || k, at: Date.now()};
+  saveFlags(f);
+  var on = !!f[k];
+  renderStockBar(); renderFlags(); render(); renderSeg();
+  toast(on ? "On the list: " + lowName(k, f) : "Taken off: " + lowName(k, {}));
+}
 function renderStockBar(){
   var host=document.getElementById("picks"); if(!host) return;
-  var c=lowCount();
-  host.innerHTML='<div class="picks"><h3>'+(c[0]?c[0]+' restock item'+(c[0]===1?'':'s')+' added':'Nothing marked low')+'</h3>'+
-    '<p>Fresh food is on the list every week. Everything that lasts — pantry, freezer, spices, Costco — only shows up when you mark it <b>Running low</b> in the app (Shop tab) or add it under Extras. Buying it clears the flag.</p>'+
-    '<button type="button" class="showall" onclick="SHOW_ALL=!SHOW_ALL;renderStockBar();render();renderSeg()">'+(SHOW_ALL?'Hide what you’re not low on':'Show all '+c[1]+' restock items')+'</button></div>';
+  var c=lowCount(), f=loadFlags(), open = lsGet(LOWOPEN_KEY)==="1";
+  var flaggedKeys = Object.keys(f).sort(function(a,b){ return lowName(a,f).localeCompare(lowName(b,f)); });
+  var n = flaggedKeys.length;
+  var choices = Object.keys(LOW_CHOICES).filter(function(k){ return !f[k]; }).sort(function(a,b){ return LOW_CHOICES[a].localeCompare(LOW_CHOICES[b]); });
+  var q = LOWQ.toLowerCase();
+  host.innerHTML='<div class="picks lowp"><div class="lowp-h"><h3>Running low' + (n ? ' <span class="lowp-n">' + n + '</span>' : '') + '</h3>' +
+    '<button type="button" class="lowp-tog" aria-expanded="' + open + '" onclick="lsSet(LOWOPEN_KEY,' + (open ? '\'0\'' : '\'1\'') + ');renderStockBar()">' + (open ? 'Done' : 'Tap what\u2019s low') + '</button></div>' +
+    '<p>' + (n ? 'Out of it, or about to be? It\u2019s on this week\u2019s list. Buying it clears it.' : 'Out of something, or about to be? Tap it and it goes on this week\u2019s list. Buying it clears it.') + '</p>' +
+    (n ? '<div class="lowchips">' + flaggedKeys.map(function(k){
+      return '<button type="button" class="lowchip on" aria-pressed="true" aria-label="Take ' + esc(lowName(k,f)) + ' off" onclick="toggleLowChip(\'' + esc(k) + '\')">' + esc(lowName(k,f)) + '<small aria-hidden="true">\u2715</small></button>'; }).join("") + '</div>' : '') +
+    (open ? '<div class="lowfind"><input id="lowFind" type="search" placeholder="Find it, or type anything" autocomplete="off" enterkeyhint="done" value="' + esc(LOWQ) + '"><button type="button" id="lowAdd">Add</button></div>' +
+      '<div class="lowchips all" id="lowAll">' + choices.map(function(k){
+        var hide = q && LOW_CHOICES[k].toLowerCase().indexOf(q) < 0;
+        return '<button type="button" class="lowchip" aria-pressed="false" data-n="' + esc(LOW_CHOICES[k].toLowerCase()) + '"' + (hide ? ' hidden' : '') + ' onclick="toggleLowChip(\'' + k + '\')">' + esc(LOW_CHOICES[k]) + '</button>'; }).join("") + '</div>' : '') +
+    '<button type="button" class="showall" onclick="SHOW_ALL=!SHOW_ALL;renderStockBar();render();renderSeg()">'+(SHOW_ALL?'Hide what you\u2019re not low on':'Show all '+c[1]+' restock items')+'</button></div>';
+  var fi = document.getElementById("lowFind");
+  if(fi){
+    fi.addEventListener("input", function(){ LOWQ = fi.value; var qq = LOWQ.trim().toLowerCase();
+      Array.prototype.forEach.call(document.querySelectorAll("#lowAll .lowchip"), function(b){ b.hidden = !!qq && b.getAttribute("data-n").indexOf(qq) < 0; }); });
+    function addTyped(){ var name = (fi.value || "").trim(); if(!name) return;
+      var hit = Object.keys(LOW_CHOICES).find(function(k){ return LOW_CHOICES[k].toLowerCase() === name.toLowerCase(); });
+      var o = loadFlags(), key = hit || slugN(name);
+      o[key] = {n: hit ? LOW_CHOICES[hit] : name, at: Date.now()}; delete XDONE[key]; saveFlags(o); LOWQ = "";
+      renderStockBar(); renderFlags(); render(); renderSeg(); toast("On the list: " + o[key].n);
+      var i2 = document.getElementById("lowFind"); if(i2) i2.focus(); }
+    fi.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addTyped(); } });
+    document.getElementById("lowAdd").addEventListener("click", addTyped);
+  }
 }
 var TAG = {"researched":"Researched", "store brand":"Store brand", "deal":"Deal"};
 
@@ -2087,8 +2186,71 @@ document.getElementById("resetBtn").addEventListener("click", function(){
   render(); toast("Reset");
 });
 
+/* ---- Grocery as its own app: sync on this device + "add to home screen" ----
+   Installed on a phone, Grocery gets its own storage, apart from Kitchen and
+   the browser, so it needs its own sync connection to see Running low flags
+   and checkmarks from your other devices. Same Worker and password as Kitchen. */
+function syncAgo(t){ var m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"; }
+function paintSync(){
+  var b=document.getElementById("syncBtn"), l=document.getElementById("syncLbl"); if(!b || !window.KitchenSync) return;
+  var st=KitchenSync.status(), bad=st.on && st.last && !st.last.ok;
+  b.classList.toggle("on", st.on && !bad); b.classList.toggle("err", !!bad);
+  l.textContent = !st.on ? "Sync" : (bad ? "Sync issue" : "Synced");
+  b.title = !st.on ? "Sync is off on this device" : (bad ? st.last.msg : "Synced " + (st.last ? syncAgo(st.last.at) : ""));
+}
+window.addEventListener("kitchensync", paintSync); setInterval(paintSync, 30000);
+function openSync(){
+  var st=window.KitchenSync?KitchenSync.status():{on:false};
+  document.getElementById("syncSet").hidden = st.on;
+  document.getElementById("syncGo").textContent = st.on ? "Sync now" : "Connect";
+  document.getElementById("syncErr").textContent = "";
+  document.getElementById("syncMsg").textContent = st.on
+    ? "On. Your list, checkmarks, prices and Running low stay the same on every device. " + (st.last ? (st.last.ok ? "Last synced " + syncAgo(st.last.at) + "." : st.last.msg) : "")
+    : "Keeps this list the same as Kitchen and your other devices: Running low, checkmarks, prices and aisle notes. Use the same address and password as Kitchen → Settings.";
+  if(!st.on && st.url) document.getElementById("syncUrl").value = st.url;
+  document.getElementById("syncDlg").showModal();
+}
+document.getElementById("syncBtn").addEventListener("click", openSync);
+document.getElementById("syncGo").addEventListener("click", function(){
+  if(!window.KitchenSync) return;
+  var st=KitchenSync.status(), b=this, err=document.getElementById("syncErr");
+  b.disabled=true; b.textContent="Working…";
+  var p;
+  if(st.on) p = KitchenSync.sync();
+  else {
+    var url=document.getElementById("syncUrl").value.trim(), tok=document.getElementById("syncTok").value;
+    if(!/^https:\/\/[^\s/]+/i.test(url) || !tok){ b.disabled=false; b.textContent="Connect"; err.textContent="Enter the Worker address and the sync password."; return; }
+    /* a fresh install has nothing worth keeping, so the cloud copy wins key by key */
+    p = KitchenSync.probe(url, tok).then(function(r){ return r.ok ? KitchenSync.connect(url, tok, r.count > 0 ? "cloud" : null) : r; });
+  }
+  p.then(function(r){
+    b.disabled=false; paintSync();
+    if(!r || !r.ok){ b.textContent = st.on ? "Sync now" : "Connect"; err.textContent = (r && r.msg) || "Couldn't sync."; return; }
+    document.getElementById("syncDlg").close();
+    toast(r.pulled ? "Synced — updating" : "Synced");
+  });
+});
+document.getElementById("syncDlg").addEventListener("click", function(e){ if(e.target === this) this.close(); });
+
+var INSTALL_KEY = "installTipGrocery_v1", deferredInstall = null;
+function isStandalone(){ return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+function renderInstall(){
+  var host=document.getElementById("install"); if(!host) return;
+  if(isStandalone() || lsGet(INSTALL_KEY)==="1"){ host.innerHTML=""; return; }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  var how = deferredInstall ? "Install it and it opens on its own, straight to this list, even with weak signal in the store."
+    : ios ? "In Safari, tap Share, then <b>Add to Home Screen</b>. It opens on its own, straight to this list, even with weak signal in the store."
+    : "Use your browser’s <b>Install</b> or <b>Add to Home Screen</b> option. It opens on its own, straight to this list.";
+  host.innerHTML='<div class="install rise" style="--i:1"><img src="icons/grocery-180.png" alt=""><div><b>Put Grocery on your home screen</b><p>'+how+'</p>'+
+    '<div class="row">'+(deferredInstall?'<button type="button" class="go" id="instGo">Install</button>':'')+'<button type="button" id="instX">Not now</button></div></div></div>';
+  var g=document.getElementById("instGo"); if(g) g.addEventListener("click", function(){ var d=deferredInstall; deferredInstall=null; d.prompt(); d.userChoice.then(function(){ renderInstall(); }); });
+  document.getElementById("instX").addEventListener("click", function(){ lsSet(INSTALL_KEY,"1"); renderInstall(); });
+}
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstall=e; renderInstall(); });
+window.addEventListener("appinstalled", function(){ lsSet(INSTALL_KEY,"1"); renderInstall(); });
+
 /* ---- start ---- */
-var BUILD="2026.12.11-a";   /* date + letter, like Daily Protocol */
+var BUILD="2026.12.12-a";   /* date + letter, like Daily Protocol */
 load();
 document.getElementById("weekLabel").textContent = WEEK_LABEL;
 document.title = "Grocery \u2014 " + WEEK_LABEL;
@@ -2101,6 +2263,8 @@ renderSeg();
 render();
 renderFlags();
 renderStockBar();
+renderInstall();
+paintSync();
 if(window.SX){
   var render0 = render;
   render = function(){ SX.flip("#stores", "li.item, .group-head, .store-head", render0, {key:function(el){

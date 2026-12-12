@@ -1,11 +1,13 @@
 {
+  "id": "./grocery.html",
   "name": "Grocery",
   "short_name": "Grocery",
+  "description": "This week's WinCo list, the route through the store, and everything you're running low on.",
   "start_url": "./grocery.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF6F0",
-  "theme_color": "#2D5840",
+  "background_color": "#F5F6F1",
+  "theme_color": "#14482F",
   "icons": [
     {
       "src": "icons/grocery-192.png",

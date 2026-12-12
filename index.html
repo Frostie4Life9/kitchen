@@ -2609,7 +2609,7 @@ const KITCHEN_RULES = {
     costco: "Once a month (Orem). Fresh chicken breasts portioned and frozen on arrival, Kirkland breaded chicken chunks, Jimmy Dean turkey sausage links, shredded cheddar, Rao's, protein bars.",
     smiths: "Dropped as a regular stop. Only when passing by — Hillshire turkey patties or weekly-ad fruit deals.",
     list: "grocery.html. Each item names the exact product and why; COSTCO_TRIP and PICNIC_WEEK switches at the top hide those sections.",
-    lastOneRule: "Open the last of something? Flag it as running low right then (Shop tab, or the Low? button on any ingredient). Flags show at the top of grocery.html and mark any meal that needs them.",
+    lastOneRule: "Open the last of something? Flag it as running low right then (Running low in Grocery, or the Low? button on any ingredient). Flags show in grocery.html and mark any meal that needs them.",
     kitchenCheck: "Thursday evening, five minutes: open grocery.html, walk the kitchen and fridge, tap off what you already have. What's left is Friday's real list.",
     stockingPrinciple: "With a rotation you don't plan meals, you keep ingredients stocked. Every card is built from about 38 core ingredients; frozen and shelf-stable backups (chicken chunks, pasta and Rao's, protein bars, chicken pouches) mean running out of fresh food never means no meal."
   },
@@ -6881,18 +6881,14 @@ function syncUndo(){ if(KitchenSync.undo()){ showToast("Put back what this devic
 window.addEventListener("kitchensync", function(){ const o=$("settingsOverlay"); if(o && o.classList.contains("show") && !syncAsk) renderSyncBox(); });
 
 /* ---- Shop screen: the last-one rule, in one place ---- */
+/* Dec 2026: the tap-when-low list moved to Grocery, where it belongs. Same
+   storage key (runningLow_v1), so meals here still know what you're out of and
+   the "Low?" buttons on a recipe keep working. This card just points there. */
 function lowPanelHTML(){
-  const low=loadLow(), n=Object.keys(low).length;
-  const flagged=Object.keys(low).sort(function(a,b){ return (low[a].n||a).localeCompare(low[b].n||b); });
-  const keys=Object.keys(INGR).filter(function(k){ return !low[k] && k!=="fruit" && RETIRED_ING.indexOf(k)<0 && WEEKLY_ING.indexOf(k)<0; }).sort(function(a,b){ return (LOW_LABEL[a]||INGR[a].n).localeCompare(LOW_LABEL[b]||INGR[b].n); });
+  const low=loadLow(), names=Object.keys(low).map(function(k){ return low[k].n||k; }).sort(), n=names.length;
   return '<div class="v3-low-panel"><h3>Running low'+(n?' · '+n:'')+'</h3>'+
-    '<p>Out of something, or about to be? Add it here and it goes to the top of your grocery list. Meals that need it will say so.</p>'+
-    '<form class="v3-low-add" onsubmit="addLowItem();return false"><input id="lowAddName" type="text" placeholder="Type anything — eggs, ketchup, paper towels" autocomplete="off" enterkeyhint="done" oninput="filterLowChips()"><button type="submit">Add</button></form>'+
-    (flagged.length?'<div class="v3-label" style="margin:14px 2px 7px">On your list</div><div class="v3-chips" style="margin:0">'+
-      flagged.map(function(k){ return '<button type="button" class="v3-chip" aria-pressed="true" onclick="toggleRunLow(\''+k+'\');renderShop();renderRotation()" aria-label="Remove '+esc(low[k].n||k)+'">'+esc(low[k].n||k)+' <small>✕</small></button>'; }).join('')+'</div>':'')+
-    '<div class="v3-label" style="margin:14px 2px 7px">Or tap one</div><div class="v3-chips" id="lowChips" style="margin:0">'+keys.map(function(k){
-      return '<button type="button" class="v3-chip" data-n="'+esc((LOW_LABEL[k]||INGR[k].n).toLowerCase())+'" aria-pressed="false" onclick="toggleRunLow(\''+k+'\');renderShop();renderRotation()">'+esc(LOW_LABEL[k]||INGR[k].n)+'</button>'; }).join('')+
-    '</div>'+(n?'<button type="button" class="v3-ghost" onclick="saveLow({});renderShop();renderRotation()">Clear all — I restocked</button>':'')+'</div>';
+    '<p>'+(n?esc(names.slice(0,6).join(', '))+(n>6?' and '+(n-6)+' more':'')+'. ':'')+'The tap-when-low list lives in Grocery now, next to the list it adds to.</p>'+
+    '<a class="v3-ghost" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none" href="'+esc(CURRENT_LIST)+'">Open Grocery</a></div>';
 }
 function filterLowChips(){
   const q=(($("lowAddName")||{}).value||"").trim().toLowerCase();
@@ -6913,7 +6909,7 @@ function renderThursday(){
   const host=$("v3-thu"); if(!host) return;
   let dismissed=false; try{ dismissed=localStorage.getItem("thuCheck_"+todayStr)==="1"; }catch(e){}
   if(todayDate.getDay()!==4 || dismissed || todayStr!==isoToday()){ host.innerHTML=''; return; }
-  host.innerHTML='<div class="v3-thu"><b>Kitchen check tonight</b><p>Five minutes before tomorrow\u2019s shop: walk the kitchen and fridge, and mark anything you\u2019re out of or almost out of in Shop \u2192 Running low. The grocery list adds those to your weekly fresh items on its own.</p>'+
+  host.innerHTML='<div class="v3-thu"><b>Kitchen check tonight</b><p>Five minutes before tomorrow\u2019s shop: walk the kitchen and fridge, and mark anything you\u2019re out of or almost out of under Running low in Grocery. It adds those to your weekly fresh items on its own.</p>'+
     '<div class="row"><a href="'+esc(CURRENT_LIST)+'?t='+Date.now()+'">Open grocery list</a>'+
     '<button type="button" onclick="try{localStorage.setItem(\'thuCheck_\'+todayStr,\'1\')}catch(e){};renderThursday()">Done</button></div></div>';
 }
@@ -8578,7 +8574,7 @@ $("t-notes").addEventListener("input",()=>{ dayState.notes=$("t-notes").value; s
 /* =========================================================
    INIT
    ========================================================= */
-const APP_VERSION="2026.11.12-f";   // date + letter, like Daily Protocol: next change today is -b, first change tomorrow is 2026.10.18-a
+const APP_VERSION="2026.12.12-a";   // date + letter, like Daily Protocol: next change today is -b, first change tomorrow is 2026.10.18-a
 (function init(){
   loadWg();
   dayState=getDay(todayStr);
