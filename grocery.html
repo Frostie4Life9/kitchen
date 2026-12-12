@@ -1255,7 +1255,7 @@ dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
   <div id="stores"></div>
   <section class="spend" id="spend" aria-label="Spending"></section>
 
-  <footer>WinCo every week, sized for about 7 home meals. Costco once a month for what keeps (chicken, chunks, sausage, cheese, Rao's, protein bars); it appears here on its own when it's due. Out of one of those before then? Tap it under Running low and it shows up here. Prices marked "est." come from older or out-of-area reports; the shelf tag wins.</footer>
+  <footer>WinCo every week, sized for about 7 home meals. Fresh food is always on the list; anything that keeps (chicken, cheese, sausage, pantry) shows up when you tap it under Running low. Prices marked "est." come from older or out-of-area reports; the shelf tag wins.</footer>
 </div>
 </main>
 
@@ -1279,12 +1279,9 @@ dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
 
 <script>
 /* HOW THE SHOPPING WORKS NOW
-   WinCo every week. Costco once a month, for things that keep: frozen and
-   shelf-stable food, plus chicken bought fresh and frozen in portions. Smith's
+   WinCo every week, and only WinCo (Costco dropped Dec 2026). Smith's
    is no longer a regular stop \u2014 it's in the note box at the bottom, for
    weeks you happen to be passing it.
-
-   Stores marked monthly:true only show when COSTCO_TRIP (below) is true.
 
    t = how the pick was made: "researched" (brand matters, chosen from reviews)
    or "store brand" (no real difference, buy cheapest).
@@ -1313,7 +1310,7 @@ var DATA = [
         {n:"Mini watermelon or a whole pineapple", t:"store brand", p:"check shelf", sw:"melonpine", def:"pineapple",
          alts:{
            pineapple:{dn:"Pineapple, whole", a:"1", label:"pineapple",
-             w:"Buy it whole, not pre-cut. Cut it once when you get home (5 minutes) into a lidded container; it keeps 3–5 days in the fridge. Costco often has the best price.",
+             w:"Buy it whole, not pre-cut. Cut it once when you get home (5 minutes) into a lidded container; it keeps 3–5 days in the fridge.",
              pick:"Smells sweet at the base. Skip any that smell fermented or have soft, dark spots. More gold usually means riper, but not always."},
            watermelon:{dn:"Mini seedless watermelon", a:"1", label:"watermelon",
              w:"Buy it whole, not the pre-cut tubs. Cut it once when you get home into a lidded container; it keeps 3–5 days in the fridge. Out of season roughly October to May — blander and pricier then.",
@@ -1378,51 +1375,23 @@ var DATA = [
         {k:"oregano", u:"lb", q:0.05, s:0.05, n:"Dried oregano", a:"a small scoop", t:"store brand", p:"cents per use", w:"Subs."},
         {k:"chia", u:"lb", q:0.2, s:0.05, n:"Chia seeds", a:"a small scoop (about 1/2 cup)", t:"store brand", p:"cents per use", w:"1 tbsp in a smoothie adds about 4 g fiber, like your original recipe."}
       ]},
-      /* Ran out of a Costco item between trips: buy the WinCo version, sized to
-         last until Costco. Only shows when it's flagged AND it isn't a Costco week. */
-      {name:"Costco items \u2014 WinCo stand-ins", standin:true, items:[
-        {k:"chicken", n:"Rotisserie chicken (stand-in)", a:"1 whole chicken", t:"store brand", p:"check the deli",
-         w:"Out of chicken before Costco. Deli hot case; if WinCo is out, look for frozen fully cooked grilled strips (\u201cgrilled\u201d or \u201coven-roasted\u201d on the front, no breading in the ingredients). Pull the meat off the same day."},
-        {k:"chunks", n:"Frozen breaded chicken chunks (stand-in)", a:"1 bag, smallest size", t:"store brand", p:"check shelf",
-         w:"Out of the Kirkland chunks before Costco. Look for white-meat chicken as the first ingredient."},
-        {k:"sausage", n:"Turkey sausage links (stand-in)", a:"1 small box", t:"store brand", p:"check shelf",
-         w:"Out of the Jimmy Dean box before Costco. Store-brand turkey links or patties both work."},
-        {k:"cheddar", n:"Shredded cheddar (stand-in)", a:"1 bag, 8 oz", t:"store brand", p:"check shelf",
-         w:"Out of the Kirkland cheddar before Costco. Sharp or mild, whichever is cheaper."},
-        {k:"marinara", n:"Marinara (stand-in)", a:"1 jar", t:"store brand", p:"check shelf",
-         w:"Out of Rao's before Costco. Any jar works; pick one without much added sugar."},
-        {k:"bar", n:"Protein bars (stand-in)", a:"a few singles", t:"store brand", p:"check shelf",
-         w:"Just enough to reach Costco. Skip any with acesulfame-K on the label."}
-      ]}
-    ]
-  },
-  {
-    store:"Costco",
-    loc:"Orem · once a month",
-    monthly:true,
-    note:"Everything here keeps for weeks. On Costco weeks the whole list shows. Between trips, anything you mark low goes on the WinCo list as a store-brand stand-in instead. Chicken works the same way: a WinCo deli rotisserie chicken holds you over until the Costco run.",
-    groups:[
-      {name:"Freezer", items:[
-        {k:"chicken", n:"Tyson Rotisserie Chicken Strips", t:"researched", p:"usually ~$16–17", sw:"costcochicken", def:"rotisserie",
-         alts:{
-           rotisserie:{dn:"Kirkland Signature Rotisserie Chicken", a:"2 whole chickens", label:"rotisserie chicken", pk:"chicken_rotisserie", p:"$4.99 each",
-             w:"Standing in for the Tyson strips, which your warehouse stopped carrying. Fully cooked, no breading. Same day: pull the meat off (drop the skin if you want it leaner), pack it into 4–5 oz zip bags, keep 2–3 bags in the fridge (good 3–4 days) and freeze the rest flat. Move a bag to the fridge the night before.",
-             pick:"Hot case by the registers. Grab the newest ones (check the time on the label) and get them home and into the fridge within 2 hours."},
-           strips:{dn:"Tyson Rotisserie Chicken Strips", a:"1 × 3 lb bag", label:"Tyson strips", pk:"chicken", p:"usually ~$16–17",
-             w:"Item 1448891, if your warehouse gets it back. Fully cooked: air fry from frozen at 350°F for 7–9 min. Quesadillas, Caesar wraps, mac, chicken tacos."}
-         }},
-        {k:"chunks", n:"Kirkland Signature Lightly Breaded Chicken Breast Chunks", a:"1 × 4 lb bag", t:"researched", p:"est. $14–18",
-         w:"Item 1736931. Chunks night and the tenders + fries box."},
-        {k:"sausage", n:"Jimmy Dean Turkey Sausage Links", a:"1 box of 48", t:"researched", p:"check shelf",
-         w:"Breakfast protein for the month in 8 sealed packs. Freeze the box and pull one pack at a time."}
-      ]},
-      {name:"Dairy + pantry", items:[
-        {k:"cheddar", n:"Kirkland Signature Shredded Sharp Cheddar", a:"1 twin pack", t:"researched", p:"est. ~$16.99",
-         w:"Scrambles, quesadillas, tacos, burgers, mac. Freeze the second bag unopened."},
-        {k:"marinara", n:"Rao's Homemade Marinara", a:"1 two-pack", t:"researched", p:"est. under $11",
-         w:"Pasta nights, pizza toast and chicken parm melts. No added sugar."},
-        {k:"bar", n:"Kirkland Signature Protein Bar Variety Pack", a:"1 box of 20", t:"researched", p:"est. $20–24",
-         w:"Permanent backpack slot so a missed lunch isn't a missed meal."}
+      /* Was the Costco run plus WinCo stand-ins. Dec 2026: WinCo only, so these
+         are regular restock items now. Same keys and the same position in the
+         list, so saved checkmarks, prices and Running low flags carry over. */
+      {name:"Restock \u2014 chicken, cheese + staples", stock:true, items:[
+        {k:"chicken", n:"Rotisserie chicken", a:"1\u20132 whole chickens", t:"store brand", p:"check the deli",
+         w:"Deli hot case. Same day: pull the meat off (drop the skin if you want it leaner), pack it into 4\u20135 oz zip bags, keep 2\u20133 in the fridge (good 3\u20134 days) and freeze the rest flat. If the hot case is empty, frozen fully cooked grilled strips work too (\u201cgrilled\u201d or \u201coven-roasted\u201d on the front, no breading in the ingredients).",
+         pick:"Grab the newest ones (check the time on the label) and get them home and into the fridge within 2 hours."},
+        {k:"chunks", n:"Frozen breaded chicken chunks", a:"1 bag", t:"store brand", p:"check shelf",
+         w:"Chunks night and the tenders + fries box. Look for white-meat chicken as the first ingredient."},
+        {k:"sausage", n:"Turkey sausage links", a:"1\u20132 boxes", t:"store brand", p:"check shelf",
+         w:"Breakfast protein. Store-brand turkey links or patties both work; freeze what you won\u2019t use this week."},
+        {k:"cheddar", n:"Shredded cheddar", a:"1 bag, about 2 lb", t:"store brand", p:"check shelf",
+         w:"Scrambles, quesadillas, tacos, burgers, mac. Sharp or mild, whichever is cheaper. Freeze half if it\u2019s a big bag."},
+        {k:"marinara", n:"Marinara", a:"1\u20132 jars", t:"store brand", p:"check shelf",
+         w:"Pasta nights, pizza toast and chicken parm melts. Rao\u2019s if WinCo has it at a fair price; otherwise any jar without much added sugar."},
+        {k:"bar", n:"Protein bars", a:"1 box", t:"store brand", p:"check shelf",
+         w:"Backpack slot so a missed lunch isn\u2019t a missed meal. Skip any with acesulfame-K on the label."}
       ]}
     ]
   }
@@ -1447,7 +1416,7 @@ var LAST_COSTCO = lsGet(LAST_COSTCO_KEY) || "2026-09-21";   /* the first Costco 
 var COSTCO_WEEKS = Math.round((MON - new Date(LAST_COSTCO+"T00:00:00")) / (7*864e5));
 var COSTCO_DUE = COSTCO_WEEKS >= 4;
 var COSTCO_SET = lsGet(COSTCO_KEY);   /* "1" / "0" = you chose for this week; null = automatic */
-var COSTCO_TRIP = COSTCO_SET==="1" ? true : COSTCO_SET==="0" ? false : (COSTCO_DUE || LAST_COSTCO===WEEK_START);
+var COSTCO_TRIP = false;   /* Dec 2026: WinCo only. Costco is gone from the list; its old saved keys are left alone. */
 var PICNIC_WEEK = false;   /* one-time picnic items stay in the file, hidden */
 function setCostco(on){ lsSet(COSTCO_KEY, on?"1":"0"); location.reload(); }
 
@@ -1596,8 +1565,7 @@ function editQty(btn){
    something off (store:key -> count) */
 var PACK={"WinCo:eggs":18,"WinCo:bread":15,"WinCo:turkey":16,"WinCo:provolone":20,"WinCo:beef":16,"WinCo:milk":16,"WinCo:yoplait":8,
   "WinCo:tortilla":8,"WinCo:smalltort":10,"WinCo:bun":8,"WinCo:hashbrown":10,"WinCo:fries":10,"WinCo:pb":14,"WinCo:pouch":1,"WinCo:rice":1,"WinCo:pasta":16,
-  "WinCo:soup":2,"WinCo:cereal":10,"WinCo:chunks":8,"WinCo:sausage":10,"WinCo:cheddar":8,"WinCo:marinara":6,"WinCo:bar":4,"WinCo:chicken":24,
-  "Costco:chicken":48,"Costco:chunks":21,"Costco:sausage":48,"Costco:cheddar":64,"Costco:marinara":12,"Costco:bar":20};
+  "WinCo:soup":2,"WinCo:cereal":10,"WinCo:chunks":8,"WinCo:sausage":10,"WinCo:cheddar":8,"WinCo:marinara":6,"WinCo:bar":4,"WinCo:chicken":24};
 var BOUGHT_NOW={};
 function packSize(f,k){ var p=PACK[f.st.store+":"+k]; return p ? r2(p*qtyOf(priceKey(f.st,f.it),f.it)) || null : null; }
 function relogSize(id){
@@ -2250,15 +2218,11 @@ window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); 
 window.addEventListener("appinstalled", function(){ lsSet(INSTALL_KEY,"1"); renderInstall(); });
 
 /* ---- start ---- */
-var BUILD="2026.12.12-a";   /* date + letter, like Daily Protocol */
+var BUILD="2026.12.12-b";   /* date + letter, like Daily Protocol */
 load();
 document.getElementById("weekLabel").textContent = WEEK_LABEL;
 document.title = "Grocery \u2014 " + WEEK_LABEL;
-document.getElementById("lede").innerHTML = "Before you go: tap off anything you already have. In the store, tap each item as it goes in the cart, and tap <b>Add price</b> once \u2014 it remembers. Fruit and onions: enter the shelf price per lb and just count what you grab \u2014 the total is estimated from a typical size. Deli and beef go by the weight on the label. Use <b>\u2212 / +</b> or tap the amount to change it. Out of stock? <b>Not there</b> keeps it for next trip." +
-  '<span class="costco-sw">' + (COSTCO_TRIP
-    ? '<b>Costco is on this week.</b> Check your freezer space before you go. <button type="button" onclick="setCostco(false)">Not this week</button>'
-    : (COSTCO_DUE ? '' : 'Costco next in about ' + Math.max(1,4-COSTCO_WEEKS) + ' week' + (4-COSTCO_WEEKS===1?'':'s') + '. ') +
-      '<button type="button" onclick="setCostco(true)">Add Costco this week</button>') + '</span>';
+document.getElementById("lede").innerHTML = "Before you go: tap off anything you already have. In the store, tap each item as it goes in the cart, and tap <b>Add price</b> once \u2014 it remembers. Fruit and onions: enter the shelf price per lb and just count what you grab \u2014 the total is estimated from a typical size. Deli and beef go by the weight on the label. Use <b>\u2212 / +</b> or tap the amount to change it. Out of stock? <b>Not there</b> keeps it for next trip.";
 renderSeg();
 render();
 renderFlags();

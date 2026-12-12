@@ -2005,8 +2005,7 @@ function shopSave(st){ try{ localStorage.setItem(shopKey(), JSON.stringify(st));
    kit, the store guide, and the auto-depleting stock counter were all built
    for the old weekly-plan model; grocery.html now does that job, and one
    list is easier to keep honest than three. Their code is left in place. */
-const SHOP_RHYTHM_HTML='<div class="tmeal note" style="margin-bottom:12px"><div class="nt"><b>WinCo every week.</b> Cash or debit only. Produce, ground beef, eggs, bread, tortillas, pantry.<br><br>'+
-  '<b>Costco once a month.</b> rotisserie chickens (pulled and frozen in 4\u20135 oz bags; Tyson strips if they come back), chicken chunks, turkey sausage, cheese, Rao\u2019s, protein bars.<br><br>'+
+const SHOP_RHYTHM_HTML='<div class="tmeal note" style="margin-bottom:12px"><div class="nt"><b>WinCo every week, and that\u2019s it.</b> Cash or debit only. Produce, ground beef, eggs, bread, tortillas, pantry, plus rotisserie chicken (pulled and frozen in 4\u20135 oz bags), chicken chunks, turkey sausage, cheese, marinara and protein bars when they run low.<br><br>'+
   '<b>Smith\u2019s only if you\u2019re passing by</b> \u2014 Hillshire turkey patties or a good fruit deal on the weekly ad.</div></div>';
 function renderShop(){
   const host=document.getElementById('shopBody'); if(!host) return;
@@ -2606,9 +2605,9 @@ const KITCHEN_RULES = {
   },
   shoppingRhythm: {
     winco: "Every week. Cash or debit only. Produce, fruit, 85/15 ground beef, eggs, bread, buns, tortillas, pantry, mild taco seasoning from bulk bins.",
-    costco: "Once a month (Orem). Fresh chicken breasts portioned and frozen on arrival, Kirkland breaded chicken chunks, Jimmy Dean turkey sausage links, shredded cheddar, Rao's, protein bars.",
+    costco: "Dropped Dec 2026. Everything that used to come from Costco (rotisserie chicken, breaded chicken chunks, turkey sausage, shredded cheddar, marinara, protein bars) is bought at WinCo when it runs low.",
     smiths: "Dropped as a regular stop. Only when passing by — Hillshire turkey patties or weekly-ad fruit deals.",
-    list: "grocery.html. Each item names the exact product and why; COSTCO_TRIP and PICNIC_WEEK switches at the top hide those sections.",
+    list: "grocery.html. Each item names the exact product and why; PICNIC_WEEK switch at the top hides that section. WinCo only.",
     lastOneRule: "Open the last of something? Flag it as running low right then (Running low in Grocery, or the Low? button on any ingredient). Flags show in grocery.html and mark any meal that needs them.",
     kitchenCheck: "Thursday evening, five minutes: open grocery.html, walk the kitchen and fridge, tap off what you already have. What's left is Friday's real list.",
     stockingPrinciple: "With a rotation you don't plan meals, you keep ingredients stocked. Every card is built from about 38 core ingredients; frozen and shelf-stable backups (chicken chunks, pasta and Rao's, protein bars, chicken pouches) mean running out of fresh food never means no meal."
@@ -2746,17 +2745,17 @@ const KITCHEN_RULES = {
   weeklyCycle: {
     prepDay: "Sunday (batch-cook)",
     groceryWeek: "Sunday -> Saturday",
-    orderGroceries: "Skyler shops in person now (no delivery). Costco once a month, WinCo weekly on Friday, Smith's as a fill-in. See the Shop tab for store routing.",
+    orderGroceries: "Skyler shops in person now (no delivery). WinCo only, weekly on Friday (no Costco since Dec 2026). See the Shop tab for store routing.",
     prepSizing: "prep only what's needed for the week; no surplus/carry-over",
     sundayOwnMeals: "use previous week's prep leftovers or normal (non-batch) meals — does NOT eat that same Sunday's fresh batch",
-    batchProteins: "sheet pan chicken + shredded chicken (go-to); WinCo markdown steaks or Costco chuck roast cut into steaks/cubes for steak meals (NOT Omaha \u2014 too expensive)",
+    batchProteins: "sheet pan chicken + shredded chicken (go-to); WinCo markdown steaks or chuck roast cut into steaks/cubes for steak meals (NOT Omaha \u2014 too expensive)",
     prepProteinPLAIN: "Sunday prep cooks ALL protein PLAIN — light salt + pepper only, NEVER sauces/glazes. Every flavor (honey-garlic, teriyaki, BBQ, curry, garlic-herb, Greek, fajita, garlic-parmesan, lemon-herb, etc.) is added at weekday assembly when the meal is made, NOT at prep. Prep AND recipe-card portion names must read 'plain chicken/steak portion (from Sun prep)', and the flavored recipe must list the flavor ingredients + a step that adds them.",
     frozenProtein: "If the raw chicken or steak is frozen on prep day, thaw fully FIRST (overnight in fridge, or sealed cold-water bath ~1 hr), or cook from frozen adding ~50% time and confirming 165\u00b0F chicken / steak cooked through. Every Sunday prep list must OPEN with a 'FROZEN?' thaw-check line.",
     batchCount: "Chicken batch = 1 jumbo breast PER 4 portions (1 jumbo = 20 oz = 4 portions). NEVER write '4 breasts' for a 4-portion week. A full solo week now needs 2 jumbo breasts (8 portions) because there are no parent dinners and no JM lunches. Short weeks: cook 1 breast and fridge/freeze the extras. Steak: 1 chuck eye = 1 portion (~400 cal); chuck eye only, never Omaha."
   },
 
   groceryList: {
-    storeRouting: "Costco (Orem) monthly for bulk protein, dairy, rice, tortillas, frozen broccoli. WinCo weekly for produce, bulk-bin spices, turkey sausage, frozen veg — CASH OR DEBIT ONLY, no credit cards, bag your own. Smith's as a fill-in only \u2014 the Provo store has NO service butcher counter, self-serve case only. Steak now comes from WinCo markdowns. See the Shop tab.",
+    storeRouting: "WinCo only (Costco dropped Dec 2026): weekly for everything — produce, protein, dairy, bulk-bin spices, frozen veg — CASH OR DEBIT ONLY, no credit cards, bag your own. Smith's as a fill-in only \u2014 the Provo store has NO service butcher counter, self-serve case only. Steak now comes from WinCo markdowns. See the Shop tab.",
     budget: "college budget: ~$275/month recurring. Best value, not cheapest and not premium.",
     delivery: "standalone HTML to /mnt/user-data/outputs/ via present_files (Fraunces+Manrope, warm paper palette; tappable cross-off items; localStorage; 'to buy' counter; 'Copy for Claude' button copying ONLY uncrossed items as 'Here's what I still need to buy for [date range]:'; Reset button)",
     includeEveryIngredient: true,              // never pre-filter; exact amount in parens, e.g. Eggs (12)
@@ -3621,7 +3620,7 @@ function copyText(t){ if(navigator.clipboard&&navigator.clipboard.writeText){ na
 function buildGrocery(){
   const wr=weekRange(selectedDate); const out=[];
   out.push("Here's my week — build my interactive grocery checklist for "+shortPretty(wr.sunStr)+" – "+shortPretty(wr.satStr)+".");
-  out.push("Size this to about "+HOME_MEALS_TARGET+" home meals, NOT 21 - I am out or eating with people for the rest. Subtract what the Restock panel says I already have (pasted below if I included it). List every ingredient with the amount in parentheses; route it by store: Costco, WinCo, Smith's.");
+  out.push("Size this to about "+HOME_MEALS_TARGET+" home meals, NOT 21 - I am out or eating with people for the rest. Subtract what the Restock panel says I already have (pasted below if I included it). List every ingredient with the amount in parentheses; it's all from WinCo (Provo).");
   out.push("Sunday prep is protein only - chicken and steak. Sides are cupboard stock (rice pouches, steamable veg), sauces are bottled. Do not put prep tasks for sides on the list.");
   out.push("");
   wr.days.forEach(function(ds){ const m=meals[ds]; if(!m) return; const lbl=shortPretty(ds).toUpperCase(); if(m.isPrep&&m.prep){ out.push(lbl+" - PREP: "+m.prep.join("; ")); } const pl=plusFor(ds)||{}; const parts=[];
@@ -5242,7 +5241,7 @@ function buildRestock(){
     L.push("");
   }
   if(!r.count.length && !r.fresh.length && !r.low.length) L.push("Nothing is below par \u2014 the kitchen is stocked.");
-  L.push("Stores: Costco (Orem) bulk protein, WinCo (Provo) bulk bins and markdown meat, Smith's (Provo) produce and dairy.");
+  L.push("Store: WinCo (Provo) for everything.");
   L.push("Sized to about "+HOME_MEALS_TARGET+" home meals, not 21.");
   copyText(L.join("\n"));
   showToast("Copied \u2014 paste it to Claude");
@@ -8574,7 +8573,7 @@ $("t-notes").addEventListener("input",()=>{ dayState.notes=$("t-notes").value; s
 /* =========================================================
    INIT
    ========================================================= */
-const APP_VERSION="2026.12.12-a";   // date + letter, like Daily Protocol: next change today is -b, first change tomorrow is 2026.10.18-a
+const APP_VERSION="2026.12.12-b";   // date + letter, like Daily Protocol: next change today is -b, first change tomorrow is 2026.10.18-a
 (function init(){
   loadWg();
   dayState=getDay(todayStr);
