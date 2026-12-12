@@ -1282,7 +1282,7 @@ dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog class="gdlg" id="routeDlg"><form method="dialog">
   <h3>Your route through WinCo</h3>
-  <p>The list follows these stops top to bottom. The starting order is a typical WinCo walk (produce at the door, cold stuff last), not a map of your store, so move stops to match how you actually walk it.</p>
+  <p>The list follows these stops top to bottom. It's set from how you described the Provo store: produce and bulk up the right side, meat and deli across the back, the aisles, dairy, then bakery by the registers. Move a stop if it's off.</p>
   <ul class="rlist" id="routeList"></ul>
   <div class="acts"><button class="sec" type="button" id="routeReset">Reset</button><button class="pri" type="submit">Done</button></div>
 </form></dialog>
@@ -1731,28 +1731,32 @@ function render(){
    through the store. The starting order is a typical WinCo pass: produce by
    the door, bulk bins, bakery, the deli and meat counters, the center aisles,
    then dairy and frozen last so cold things spend the least time in the cart.
-   It is a guess at a typical store, not a map of the Provo one, so:
+   Dec 12 2026: set from Skyler's description of the Provo store. You walk in
+   at the bottom middle; produce is bottom right with bulk bins above it, meat
+   and deli run along the top right to top middle, the aisles fill the middle,
+   dairy is top left, and the bakery is bottom left by the registers. Frozen
+   wasn't described, so it sits just before dairy until moved. To adjust:
    - "Edit route" reorders the stops (grocery_route_v1, synced).
    - "Move" on an item puts it in another section (grocery_cat_v1, synced,
      keyed by item name like aisle notes).
    z = small label over the stop name, b = the letter on the route badge. */
 var SECTIONS = {
-  produce:   {l:"Produce",              b:"P",  z:"Fresh"},
-  bulk:      {l:"Bulk bins",            b:"B",  z:"Scoop + weigh"},
-  bakery:    {l:"Bakery + bread",       b:"Bk", z:"Fresh"},
-  deli:      {l:"Deli",                 b:"De", z:"Counter"},
-  meat:      {l:"Meat + seafood",       b:"M",  z:"Fresh"},
+  produce:   {l:"Produce",              b:"P",  z:"Right of the door"},
+  bulk:      {l:"Bulk bins",            b:"B",  z:"Right wall"},
+  bakery:    {l:"Bakery + bread",       b:"Bk", z:"By the registers"},
+  deli:      {l:"Deli",                 b:"De", z:"Back wall"},
+  meat:      {l:"Meat + seafood",       b:"M",  z:"Back right"},
   canned:    {l:"Canned + soup",        b:"Ca", z:"Center aisles"},
   pasta:     {l:"Pasta, rice + sauce",  b:"Pa", z:"Center aisles"},
   baking:    {l:"Baking + spices",      b:"Sp", z:"Center aisles"},
   condiment: {l:"Condiments, PB + oil", b:"Co", z:"Center aisles"},
   breakfast: {l:"Cereal + breakfast",   b:"Ce", z:"Center aisles"},
   snacks:    {l:"Snacks + bars",        b:"Sn", z:"Center aisles"},
-  dairy:     {l:"Dairy + eggs",         b:"D",  z:"Cold"},
+  dairy:     {l:"Dairy + eggs",         b:"D",  z:"Back left"},
   frozen:    {l:"Frozen",               b:"F",  z:"Cold"},
   other:     {l:"Everything else",      b:"?",  z:"Anywhere"}
 };
-var ROUTE_DEFAULT = ["produce","bulk","bakery","deli","meat","canned","pasta","baking","condiment","breakfast","snacks","dairy","frozen","other"];
+var ROUTE_DEFAULT = ["produce","bulk","meat","deli","canned","pasta","baking","condiment","breakfast","snacks","frozen","dairy","bakery","other"];
 var ROUTE_KEY = "grocery_route_v1", CAT_KEY = "grocery_cat_v1";
 var catOver = rjs(CAT_KEY, {});
 function routeOrder(){
@@ -1812,7 +1816,7 @@ document.getElementById("routeList").addEventListener("click", function(e){
   paintRoute(); render();
   var nb = document.querySelector('#routeList .mv[data-' + (up ? "up" : "dn") + '="' + j + '"]'); if(nb && !nb.disabled) nb.focus();
 });
-document.getElementById("routeReset").addEventListener("click", function(){ try{ localStorage.removeItem(ROUTE_KEY); }catch(er){} paintRoute(); render(); toast("Back to the usual WinCo order"); });
+document.getElementById("routeReset").addEventListener("click", function(){ try{ localStorage.removeItem(ROUTE_KEY); }catch(er){} paintRoute(); render(); toast("Back to the Provo WinCo order"); });
 
 var MOVE_ID = null;
 function openMove(id){
