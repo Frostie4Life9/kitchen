@@ -52,7 +52,7 @@ PLAYBACK_ICON = "apple-touch-icon.png?v=20261123h"
 # Bump an entry when a kitchen-repo icon is redrawn, so every app's grid (and
 # browsers holding the old PNG) fetch the new one. Keep in step with the icon
 # links in that app's page and .webmanifest.
-KITCHEN_ICON_V = {"lift": "20261021b"}
+KITCHEN_ICON_V = {"lift": "20261021b", "grocery": "20261212a"}
 
 
 # ---- The bar, tucked away ------------------------------------------------------
