@@ -1282,7 +1282,7 @@ dialog.gdlg::backdrop{background:rgba(14,28,20,.45)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog class="gdlg" id="routeDlg"><form method="dialog">
   <h3>Your route through WinCo</h3>
-  <p>The list follows these stops top to bottom. It's set from how you described the Provo store: produce and bulk up the right side, meat and deli across the back, the aisles, dairy, then bakery by the registers. Move a stop if it's off.</p>
+  <p>The list follows these stops top to bottom. It's set from how you described the Provo store: produce and bulk up the right side, meat and deli across the back, the aisles, dairy, frozen, then bakery by the registers. Move a stop if it's off.</p>
   <ul class="rlist" id="routeList"></ul>
   <div class="acts"><button class="sec" type="button" id="routeReset">Reset</button><button class="pri" type="submit">Done</button></div>
 </form></dialog>
@@ -1734,8 +1734,8 @@ function render(){
    Dec 12 2026: set from Skyler's description of the Provo store. You walk in
    at the bottom middle; produce is bottom right with bulk bins above it, meat
    and deli run along the top right to top middle, the aisles fill the middle,
-   dairy is top left, and the bakery is bottom left by the registers. Frozen
-   wasn't described, so it sits just before dairy until moved. To adjust:
+   dairy is top left with frozen just under it, and the bakery is bottom left
+   by the registers. To adjust:
    - "Edit route" reorders the stops (grocery_route_v1, synced).
    - "Move" on an item puts it in another section (grocery_cat_v1, synced,
      keyed by item name like aisle notes).
@@ -1753,10 +1753,10 @@ var SECTIONS = {
   breakfast: {l:"Cereal + breakfast",   b:"Ce", z:"Center aisles"},
   snacks:    {l:"Snacks + bars",        b:"Sn", z:"Center aisles"},
   dairy:     {l:"Dairy + eggs",         b:"D",  z:"Back left"},
-  frozen:    {l:"Frozen",               b:"F",  z:"Cold"},
+  frozen:    {l:"Frozen",               b:"F",  z:"Left, under dairy"},
   other:     {l:"Everything else",      b:"?",  z:"Anywhere"}
 };
-var ROUTE_DEFAULT = ["produce","bulk","meat","deli","canned","pasta","baking","condiment","breakfast","snacks","frozen","dairy","bakery","other"];
+var ROUTE_DEFAULT = ["produce","bulk","meat","deli","canned","pasta","baking","condiment","breakfast","snacks","dairy","frozen","bakery","other"];
 var ROUTE_KEY = "grocery_route_v1", CAT_KEY = "grocery_cat_v1";
 var catOver = rjs(CAT_KEY, {});
 function routeOrder(){
